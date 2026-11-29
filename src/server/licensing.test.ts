@@ -27,6 +27,34 @@ test('accepts a signed license only for its school and active dates', () => {
   const status = getLicenseStatus(createLicense(), 'school-test-1', 'École de test', publicKeyPem, now);
   assert.equal(status.state, 'active');
   assert.equal(status.license?.licenseId, 'lic-test-1');
+  assert.equal(status.entitlement?.tier, 'premium');
+});
+
+test('accepts signed commercial tiers and rejects unknown tiers', () => {
+  for (const [tier, maximum] of [
+    ['trial', 100],
+    ['standard', 500],
+    ['premium', null],
+  ] as const) {
+    const status = getLicenseStatus(
+      createLicense({ entitlement: tier }),
+      'school-test-1',
+      'École de test',
+      publicKeyPem,
+      now
+    );
+    assert.equal(status.state, 'active');
+    assert.equal(status.entitlement?.tier, tier);
+    assert.equal(status.entitlement?.maxActiveStudents, maximum);
+  }
+
+  const validLicense = createLicense();
+  const invalidPayload = { ...validLicense.payload, entitlement: 'enterprise' };
+  const invalidTier = {
+    payload: invalidPayload,
+    signature: crypto.sign(null, Buffer.from(JSON.stringify(invalidPayload)), privateKey).toString('base64'),
+  } as unknown as SignedSchoolLicense;
+  assert.equal(getLicenseStatus(invalidTier, 'school-test-1', 'École de test', publicKeyPem, now).state, 'invalid');
 });
 
 test('rejects tampered payloads and licenses for another school', () => {

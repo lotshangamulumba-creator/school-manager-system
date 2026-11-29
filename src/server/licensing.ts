@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import { getLicenseEntitlement } from './licenseEntitlements.js';
+import type { LicenseEntitlement, LicenseTier } from './licenseEntitlements.js';
 
 export type LicensePlan = 'monthly' | 'annual';
 export type LicenseState = 'active' | 'missing' | 'invalid' | 'not_started' | 'expired' | 'unconfigured';
@@ -9,6 +11,7 @@ export interface SchoolLicensePayload {
   schoolId: string;
   schoolName: string;
   plan: LicensePlan;
+  entitlement?: LicenseTier;
   startsAt: string;
   expiresAt: string;
   issuedAt: string;
@@ -24,6 +27,7 @@ export interface LicenseStatus {
   schoolId: string;
   schoolName: string;
   license: SchoolLicensePayload | null;
+  entitlement: LicenseEntitlement | null;
 }
 
 function isCanonicalDate(value: unknown): value is string {
@@ -55,6 +59,10 @@ function isValidPayload(payload: unknown): payload is SchoolLicensePayload {
     typeof candidate.schoolId === 'string' && candidate.schoolId.length > 0 && candidate.schoolId.length <= 128 &&
     typeof candidate.schoolName === 'string' && candidate.schoolName.trim().length > 0 && candidate.schoolName.length <= 256 &&
     (candidate.plan === 'monthly' || candidate.plan === 'annual') &&
+    (candidate.entitlement === undefined ||
+      candidate.entitlement === 'trial' ||
+      candidate.entitlement === 'standard' ||
+      candidate.entitlement === 'premium') &&
     isCanonicalDate(candidate.startsAt) &&
     isCanonicalDate(candidate.expiresAt) &&
     isCanonicalDate(candidate.issuedAt) &&
@@ -73,6 +81,7 @@ export function getLicenseStatus(
     schoolId,
     schoolName,
     license: null,
+    entitlement: null,
   };
   if (!publicKey) return { ...status, state: 'unconfigured' };
   if (!license) return status;
@@ -115,7 +124,12 @@ export function getLicenseStatus(
     : currentTime >= new Date(payload.expiresAt).getTime()
       ? 'expired'
       : 'active';
-  return { ...status, state, license: payload };
+  return {
+    ...status,
+    state,
+    license: payload,
+    entitlement: getLicenseEntitlement(payload.entitlement),
+  };
 }
 
 export function verifyInstallableLicense(

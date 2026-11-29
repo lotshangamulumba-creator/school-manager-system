@@ -12,6 +12,11 @@ import {
 } from './licensing.js';
 import { DEFAULT_SCHOOL_PROFILE } from '../data/schoolProfile.js';
 import { validateSchoolProfile } from './schoolProfile.js';
+import {
+  countActiveStudents,
+  getLicenseEntitlement,
+  getStudentLimitViolation,
+} from './licenseEntitlements.js';
 
 export const apiRouter = Router();
 
@@ -179,6 +184,7 @@ apiRouter.get('/license/status', authMiddleware, (req: AuthenticatedRequest, res
   );
   res.json({
     ...status,
+    activeStudentCount: countActiveStudents(data.students),
     renewals: req.user?.role === 'ADMIN' ? data.licenseRenewals : undefined,
   });
 });
@@ -224,6 +230,7 @@ apiRouter.post('/license/install', authMiddleware, requireRoles(['ADMIN']), (req
     licenseId: submittedLicense.payload.licenseId,
     previousLicenseId: data.license?.payload?.licenseId,
     plan: submittedLicense.payload.plan,
+    entitlement: getLicenseEntitlement(submittedLicense.payload.entitlement).tier,
     startsAt: submittedLicense.payload.startsAt,
     expiresAt: submittedLicense.payload.expiresAt,
     actorUserId: req.user!.id,
@@ -282,7 +289,21 @@ apiRouter.use(authMiddleware, (req: AuthenticatedRequest, res: Response, next) =
       ? 'La licence de cette école a expiré.'
       : 'Une licence valide est nécessaire pour utiliser MonPilot School ERP.',
   });
+
 });
+
+function rejectStudentLimit(
+  res: Response,
+  activeStudents: number,
+  requestedActiveStudents: number
+) {
+  const violation = getStudentLimitViolation(
+    db.getData().license?.payload.entitlement,
+    activeStudents,
+    requestedActiveStudents
+  );
+  return violation ? res.status(409).json(violation) : null;
+}
 
 apiRouter.put('/school-profile', authMiddleware, requireRoles(['ADMIN']), (req: AuthenticatedRequest, res: Response) => {
   const profile = validateSchoolProfile(req.body?.profile);
@@ -617,6 +638,9 @@ apiRouter.post('/students', authMiddleware, requireRoles(STAFF_ROLES), (req: Aut
   const cls = resolveClass(data, classId, className);
   if (!cls) return rejectMismatchedReference(res, 'classId doit désigner une classe existante et className doit correspondre exactement.');
   if (!teacherCanAccessClass(req, cls)) return res.status(403).json({ error: 'Vous ne pouvez gérer que votre périmètre de classe.' });
+  const activeStudentCount = countActiveStudents(data.students);
+  const limitResponse = rejectStudentLimit(res, activeStudentCount, activeStudentCount + 1);
+  if (limitResponse) return limitResponse;
   const targetClassId = cls.id;
   const targetClassName = cls.nom;
 
@@ -662,6 +686,11 @@ apiRouter.put('/students/:id', authMiddleware, requireRoles(STAFF_ROLES), (req: 
   const previousStudent = { ...student };
 
   const { nom, prenom, sexe, dateNaissance, lieuNaissance, parentPhone, classId, className, statut } = normalizeStudentInput(req.body);
+  if (student.statut !== true && statut === true) {
+    const activeStudentCount = countActiveStudents(data.students);
+    const limitResponse = rejectStudentLimit(res, activeStudentCount, activeStudentCount + 1);
+    if (limitResponse) return limitResponse;
+  }
   if (typeof nom === 'string' && nom.trim()) student.nom = nom.trim().toUpperCase();
   if (typeof prenom === 'string' && prenom.trim()) student.prenom = prenom.trim();
   if (sexe) student.sexe = sexe === 'F' ? 'F' : 'M';
@@ -712,6 +741,9 @@ apiRouter.post('/students/batch-import', authMiddleware, requireRoles(STAFF_ROLE
   const cls = resolveClass(data, targetClassId, targetClassName);
   if (!cls) return rejectMismatchedReference(res, 'targetClassId doit désigner une classe existante et targetClassName doit correspondre.');
   if (!teacherCanAccessClass(req, cls)) return res.status(403).json({ error: 'Vous ne pouvez importer que dans votre périmètre de classe.' });
+  const activeStudentCount = countActiveStudents(data.students);
+  const limitResponse = rejectStudentLimit(res, activeStudentCount, activeStudentCount + importedList.length);
+  if (limitResponse) return limitResponse;
   const now = new Date().toISOString();
   const pendingStudents: DbStudent[] = [];
   const importedMatricules = new Set<string>();
@@ -940,6 +972,17 @@ apiRouter.post('/backup/restore', authMiddleware, requireRoles(['ADMIN']), (req:
   ) {
     return res.status(400).json({ error: 'Fichier de sauvegarde invalide.' });
   }
+  if (backupData.students.some((student: unknown) =>
+    !student || typeof student !== 'object' ||
+    typeof (student as { statut?: unknown }).statut !== 'boolean'
+  )) {
+    return res.status(400).json({ error: 'Le statut de chaque élève restauré doit être un booléen.' });
+  }
+
+  const activeStudentCount = countActiveStudents(db.getData().students);
+  const requestedActiveStudents = countActiveStudents(backupData.students);
+  const limitResponse = rejectStudentLimit(res, activeStudentCount, requestedActiveStudents);
+  if (limitResponse) return limitResponse;
 
   const current = db.getData();
   const previous = JSON.parse(JSON.stringify(current)) as typeof current;

@@ -40,16 +40,20 @@ function addPlanPeriod(startDate, plan) {
 function main() {
   const args = process.argv.slice(2);
   if (args.includes('--help') || args.length === 0) {
-    console.log('Usage: node scripts/issue-school-license.cjs --school-id ID --school-name NAME --plan monthly|annual --starts-at YYYY-MM-DD --private-key PATH --out PATH');
+    console.log('Usage: node scripts/issue-school-license.cjs --school-id ID --school-name NAME --plan monthly|annual --tier trial|standard|premium --starts-at YYYY-MM-DD --private-key PATH --out PATH');
     return;
   }
 
   const options = readArguments(args);
-  for (const required of ['school-id', 'school-name', 'plan', 'starts-at', 'private-key', 'out']) {
+  for (const required of ['school-id', 'school-name', 'plan', 'tier', 'starts-at', 'private-key', 'out']) {
     if (!options[required]) throw new Error(`Argument obligatoire manquant : --${required}`);
   }
   if (options.plan !== 'monthly' && options.plan !== 'annual') {
     throw new Error('--plan doit valoir monthly ou annual.');
+  }
+  const tier = options.tier;
+  if (!['trial', 'standard', 'premium'].includes(tier)) {
+    throw new Error('--tier doit valoir trial, standard ou premium.');
   }
   if (options['school-id'].length > 128) throw new Error('--school-id ne peut pas dépasser 128 caractères.');
   if (!options['school-name'].trim()) throw new Error('--school-name ne peut pas être vide.');
@@ -68,6 +72,7 @@ function main() {
     schoolId: options['school-id'],
     schoolName: options['school-name'].trim(),
     plan: options.plan,
+    entitlement: tier,
     startsAt: startDate.toISOString(),
     expiresAt: expiresAt.toISOString(),
     issuedAt: new Date().toISOString(),
@@ -79,7 +84,7 @@ function main() {
   fs.writeFileSync(outputPath, document, { flag: 'wx', mode: 0o600 });
   console.log(`Licence signée créée : ${outputPath}`);
   console.log(`École : ${payload.schoolName} (${payload.schoolId})`);
-  console.log(`Plan : ${payload.plan}; expiration UTC : ${payload.expiresAt}`);
+  console.log(`Offre : ${payload.entitlement}; période : ${payload.plan}; expiration UTC : ${payload.expiresAt}`);
   console.log('La clé privée n’est ni copiée ni envoyée avec le fichier de licence.');
 }
 

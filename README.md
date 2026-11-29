@@ -87,8 +87,9 @@ affichés une seule fois dans la console du serveur.
 ## 🔐 Licences professionnelles
 
 Chaque installation reçoit un identifiant d’école persistant. Une licence Ed25519 signée
-lie cet identifiant à l’établissement, au plan mensuel ou annuel, ainsi qu’aux dates de
-début et d’expiration. Le backend vérifie la signature et les dates pour chaque route ERP;
+lie cet identifiant à l’établissement, à une offre (Trial, Standard ou Premium), à une période
+mensuelle ou annuelle, ainsi qu’aux dates de début et d’expiration. Le backend vérifie la
+signature et les dates pour chaque route ERP;
 une licence absente, invalide ou expirée bloque les fonctions métier. L’authentification,
 la consultation de l’état de licence et son installation restent accessibles pour permettre
 le renouvellement. Les renouvellements et leur administrateur sont journalisés dans la base.
@@ -109,15 +110,21 @@ restauration de sauvegarde d’un autre déploiement.
    unique de l’école (`schoolId`). Transmettez cet identifiant et son nom exact à l’émetteur.
 4. Sur l’environnement sécurisé qui détient la clé privée, créez un fichier de licence :
    ```powershell
-   node scripts/issue-school-license.cjs --school-id ID_ECOLE --school-name "Nom de l’école" --plan monthly --starts-at 2026-11-12 --private-key "C:\secure\monpilot-license-issuer\license-private.pem" --out "C:\secure\school.license.json"
+   node scripts/issue-school-license.cjs --school-id ID_ECOLE --school-name "Nom de l’école" --plan annual --tier trial --starts-at 2026-11-29 --private-key "C:\secure\monpilot-license-issuer\license-private.pem" --out "C:\secure\school-trial.license.json"
    ```
-   Remplacez `monthly` par `annual` pour un abonnement annuel. La date d’expiration est
-   calculée à partir de la date de début. L’outil refuse d’écraser un fichier existant.
+   `--tier` accepte `trial` (100 élèves actifs), `standard` (500) ou `premium` (illimité);
+   `--plan` détermine séparément la période mensuelle ou annuelle. La date d’expiration est
+   calculée à partir de la date de début. Les anciennes licences sans `entitlement` restent
+   valides et conservent le comportement illimité antérieur. L’outil refuse d’écraser un fichier existant.
 5. Dans MonPilot, ouvrez **Licence**, collez le contenu JSON signé et installez-le. Le backend
    vérifie la signature, l’école ciblée et l’absence de rejeu avant d’enregistrer le document
    et l’historique de renouvellement.
 
 Les licences sont émises hors ligne; le serveur utilise son horloge UTC pour l’expiration.
+À l’atteinte du quota, le serveur refuse uniquement les créations/imports, réactivations et
+restaurations qui dépasseraient la limite (`STUDENT_LIMIT_REACHED`). Les élèves comptabilisés
+sont exclusivement ceux dont `statut === true`; consultations, notes existantes, bulletins
+PDF et export de sauvegarde restent disponibles. La vérification est effectuée côté serveur.
 Pour une exploitation professionnelle, synchronisez l’horloge du serveur et protégez la
 clé publique, les sauvegardes et l’accès administrateur. Une licence ne doit pas être
 considérée comme une protection contre le propriétaire ayant le contrôle total du serveur.

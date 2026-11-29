@@ -13,7 +13,13 @@ export interface UserProfile {
 }
 
 export type LicensePlan = 'monthly' | 'annual';
+export type LicenseTier = 'trial' | 'standard' | 'premium';
 export type LicenseState = 'active' | 'missing' | 'invalid' | 'not_started' | 'expired' | 'unconfigured';
+
+export interface LicenseEntitlement {
+  tier: LicenseTier;
+  maxActiveStudents: number | null;
+}
 
 export interface SignedSchoolLicense {
   payload: {
@@ -22,6 +28,7 @@ export interface SignedSchoolLicense {
     schoolId: string;
     schoolName: string;
     plan: LicensePlan;
+    entitlement?: LicenseTier;
     startsAt: string;
     expiresAt: string;
     issuedAt: string;
@@ -34,6 +41,7 @@ export interface LicenseRenewal {
   licenseId: string;
   previousLicenseId?: string;
   plan: LicensePlan;
+  entitlement?: LicenseTier;
   startsAt: string;
   expiresAt: string;
   actorUserId: string;
@@ -46,6 +54,8 @@ export interface LicenseStatusResponse {
   schoolId: string;
   schoolName: string;
   license: SignedSchoolLicense['payload'] | null;
+  entitlement: LicenseEntitlement | null;
+  activeStudentCount: number;
   renewals?: LicenseRenewal[];
 }
 
