@@ -33,6 +33,44 @@ npm run dev
 ```
 Puis ouvrez votre navigateur à l'adresse : **`http://localhost:3000`**
 
+Pour vérifier le build et le démarrage de production en local :
+
+```bash
+npm run build
+npm start
+```
+
+`npm start` démarre toujours le serveur compilé dans `dist` en mode production; il ne lance pas Vite. Le serveur utilise `PORT` si cette variable est définie, et `3000` sinon.
+
+## Déploiement pilote sur Railway
+
+MonPilot peut être déployé comme un seul service Node.js : Express sert l'API, le build React/Vite et le contrôle `/api/health`. Les personnes invitées utilisent simplement l'URL HTTPS Railway depuis leur navigateur, sur ordinateur ou téléphone.
+
+### Configuration du service
+
+1. Connectez le dépôt GitHub à Railway et choisissez la branche à déployer.
+2. Utilisez `npm run build` comme commande de build et `npm start` comme commande de démarrage. `npm start` définit `NODE_ENV=production` avant de charger le serveur compilé.
+3. Créez un volume persistant et montez-le sur `/data`.
+4. Ajoutez les variables suivantes dans les variables du service Railway :
+
+   ```env
+   NODE_ENV=production
+   DATABASE_FILE=/data/monpilot-test.json
+   JWT_SECRET=<secret-long-aleatoire>
+   LICENSE_PUBLIC_KEY=<cle-publique-Ed25519-avec-retours-a-la-ligne-\n>
+   SEED_ADMIN_EMAIL=<email-administrateur>
+   SEED_ADMIN_PASSWORD=<mot-de-passe-initial-unique>
+   SEED_DEMO_DATA=false
+   ```
+
+   Railway fournit `PORT`; laissez la plateforme le définir. Le serveur écoute sur `0.0.0.0` et utilise `PORT` automatiquement.
+5. Configurez le health check Railway sur **`/api/health`**. L'endpoint répond `200` lorsque la base est chargée et `503` si son état en mémoire est incomplet. Il ne renvoie ni nom d'établissement ni données personnelles.
+6. Gardez une seule instance applicative pendant que le stockage est un fichier JSON. Chaque démarrage avec un fichier de base absent initialise une nouvelle école et exige `SEED_ADMIN_PASSWORD` en production. Une fois la base créée, les variables de seed ne recréent pas les comptes existants.
+
+Le chemin par défaut reste `database/ceminace_data.json` pour une utilisation locale. Sur Railway, `DATABASE_FILE` doit pointer vers le volume monté, par exemple `/data/monpilot-test.json`, afin que les données survivent aux redéploiements. N'utilisez pas le disque éphémère du conteneur pour la base. Préparez une base pilote avec les données voulues avant d'envoyer l'URL aux testeurs; le nom de fichier ne détermine pas l'établissement contenu.
+
+La clé privée de signature des licences doit rester dans l'environnement d'émission hors ligne. Seule la clé publique est configurée dans Railway. Pour une nouvelle base, créez une licence pour son `schoolId` après le premier démarrage.
+
 ---
 
 ## 🔑 Initialisation des comptes
