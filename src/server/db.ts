@@ -4,6 +4,7 @@ import path from 'path';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { SignedSchoolLicense } from './licensing.js';
+import type { LicenseTier } from './licenseEntitlements.js';
 import { DEFAULT_SCHOOL_PROFILE } from '../data/schoolProfile.js';
 import { CEMINACE_LEVELS } from '../data/ceminaceDefaults.js';
 import { SchoolProfile } from '../types.js';
@@ -119,6 +120,7 @@ export interface LicenseRenewal {
   licenseId: string;
   previousLicenseId?: string;
   plan: 'monthly' | 'annual';
+  entitlement?: LicenseTier;
   startsAt: string;
   expiresAt: string;
   actorUserId: string;

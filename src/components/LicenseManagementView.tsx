@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertCircle, CalendarClock, KeyRound, LogOut, ShieldCheck, Upload, X } from 'lucide-react';
 import { LicenseStatusResponse, SignedSchoolLicense } from '../services/api';
+import type { LicenseTier } from '../services/api';
 import { MidnightButton } from './MidnightButton';
 
 interface LicenseManagementViewProps {
@@ -19,6 +20,12 @@ const STATE_LABELS: Record<LicenseStatusResponse['state'], string> = {
   not_started: 'Pas encore active',
   expired: 'Expirée',
   unconfigured: 'Configuration serveur requise',
+};
+
+const TIER_LABELS: Record<LicenseTier, string> = {
+  trial: 'Trial',
+  standard: 'Standard',
+  premium: 'Premium',
 };
 
 function formatDate(value: string) {
@@ -99,10 +106,20 @@ export const LicenseManagementView: React.FC<LicenseManagementViewProps> = ({
               </div>
             </div>
             {status?.license && (
-              <div className="mt-4 grid gap-3 border-t border-slate-200/80 pt-3 text-sm sm:grid-cols-3">
+              <div className="mt-4 grid gap-3 border-t border-slate-200/80 pt-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <span className="block text-xs text-slate-500">Offre</span>
+                  <span className="font-semibold text-slate-900">{status.entitlement ? TIER_LABELS[status.entitlement.tier] : 'Indisponible'}</span>
+                </div>
                 <div>
                   <span className="block text-xs text-slate-500">Abonnement</span>
                   <span className="font-semibold text-slate-900">{status.license.plan === 'annual' ? 'Annuel' : 'Mensuel'}</span>
+                </div>
+                <div>
+                  <span className="block text-xs text-slate-500">Élèves actifs</span>
+                  <span className="font-semibold text-slate-900">
+                    {status.activeStudentCount} / {status.entitlement?.maxActiveStudents ?? 'Illimité'}
+                  </span>
                 </div>
                 <div>
                   <span className="block text-xs text-slate-500">Début</span>
@@ -183,7 +200,9 @@ export const LicenseManagementView: React.FC<LicenseManagementViewProps> = ({
                     {status.renewals.map((renewal) => (
                       <tr key={renewal.id}>
                         <td className="whitespace-nowrap px-3 py-2 text-slate-700">{formatDate(renewal.createdAt)}</td>
-                        <td className="px-3 py-2 font-medium text-slate-800">{renewal.plan === 'annual' ? 'Annuel' : 'Mensuel'}</td>
+                        <td className="px-3 py-2 font-medium text-slate-800">
+                          {TIER_LABELS[renewal.entitlement ?? 'premium']} · {renewal.plan === 'annual' ? 'Annuel' : 'Mensuel'}
+                        </td>
                         <td className="whitespace-nowrap px-3 py-2 text-slate-700">{formatDate(renewal.expiresAt)}</td>
                         <td className="px-3 py-2 text-slate-600">{renewal.actorEmail}</td>
                       </tr>
