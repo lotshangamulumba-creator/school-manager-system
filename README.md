@@ -67,6 +67,14 @@ MonPilot peut être déployé comme un seul service Node.js : Express sert l'API
 5. Configurez le health check Railway sur **`/api/health`**. L'endpoint répond `200` lorsque la base est chargée et `503` si son état en mémoire est incomplet. Il ne renvoie ni nom d'établissement ni données personnelles.
 6. Gardez une seule instance applicative pendant que le stockage est un fichier JSON. Chaque démarrage avec un fichier de base absent initialise une nouvelle école et exige `SEED_ADMIN_PASSWORD` en production. Une fois la base créée, les variables de seed ne recréent pas les comptes existants.
 
+### Demandes EduSoft Worldwide
+
+L'API reçoit les demandes par `POST /api/edusoft/contact` en JSON (`name`, `email`, `school`, `role`, `message`) et les transmet à `lotshanga.mulumba@gmail.com`. Pour activer l'envoi dans Railway :
+
+1. Créez une clé API Resend et vérifiez le domaine d'envoi auprès du fournisseur.
+2. Ajoutez `RESEND_API_KEY` et `EDUSOFT_EMAIL_FROM` aux variables du service Railway. `EDUSOFT_EMAIL_FROM` doit utiliser une adresse du domaine vérifié.
+3. Enregistrez les variables et redéployez le service depuis Railway.
+
 Le chemin par défaut reste `database/ceminace_data.json` pour une utilisation locale. Sur Railway, `DATABASE_FILE` doit pointer vers le volume monté, par exemple `/data/monpilot-test.json`, afin que les données survivent aux redéploiements. N'utilisez pas le disque éphémère du conteneur pour la base. Préparez une base pilote avec les données voulues avant d'envoyer l'URL aux testeurs; le nom de fichier ne détermine pas l'établissement contenu.
 
 La clé privée de signature des licences doit rester dans l'environnement d'émission hors ligne. Seule la clé publique est configurée dans Railway. Pour une nouvelle base, créez une licence pour son `schoolId` après le premier démarrage.
