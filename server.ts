@@ -4,10 +4,17 @@ import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { apiRouter } from './src/server/routes.js';
 import { db } from './src/server/db.js';
+import { createEduSoftEmailRouter } from './src/server/edusoftEmail.js';
 
 async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
+
+  // Railway terminates the public connection before forwarding one trusted proxy hop.
+  app.set('trust proxy', 1);
+
+  // Keep the public EduSoft endpoint's body limit independent from ERP API payloads.
+  app.use('/api/edusoft/contact', createEduSoftEmailRouter());
 
   // Middlewares de base
   app.use(express.json({ limit: '20mb' }));
