@@ -30,6 +30,40 @@ test('accepts a signed license only for its school and active dates', () => {
   assert.equal(status.entitlement?.tier, 'premium');
 });
 
+test('preserves legacy license signatures and normalizes missing modules to an empty list', () => {
+  const status = getLicenseStatus(createLicense(), 'school-test-1', 'École de test', publicKeyPem, now);
+  assert.equal(status.state, 'active');
+  assert.deepEqual(status.license?.modules, []);
+});
+
+test('rejects module lists changed after a license was signed', () => {
+  const legacyLicense = createLicense();
+  legacyLicense.payload.modules = [];
+  assert.equal(getLicenseStatus(legacyLicense, 'school-test-1', 'École de test', publicKeyPem, now).state, 'invalid');
+
+  const financeLicense = createLicense({ modules: ['finance'] });
+  delete financeLicense.payload.modules;
+  assert.equal(getLicenseStatus(financeLicense, 'school-test-1', 'École de test', publicKeyPem, now).state, 'invalid');
+});
+
+test('verifies licensed modules and rejects duplicate or malformed module names', () => {
+  const licensed = createLicense({ modules: ['finance'] });
+  assert.equal(
+    getLicenseStatus(licensed, 'school-test-1', 'École de test', publicKeyPem, now).license?.modules.includes('finance'),
+    true
+  );
+  const duplicateModules = createLicense({ modules: ['finance', 'finance'] });
+  assert.equal(
+    getLicenseStatus(duplicateModules, 'school-test-1', 'École de test', publicKeyPem, now).state,
+    'invalid'
+  );
+  const malformedModules = createLicense({ modules: ['Finance'] });
+  assert.equal(
+    getLicenseStatus(malformedModules, 'school-test-1', 'École de test', publicKeyPem, now).state,
+    'invalid'
+  );
+});
+
 test('accepts signed commercial tiers and rejects unknown tiers', () => {
   for (const [tier, maximum] of [
     ['trial', 100],

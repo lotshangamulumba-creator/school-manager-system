@@ -5,20 +5,25 @@ import type { LicenseEntitlement, LicenseTier } from './licenseEntitlements.js';
 export type LicensePlan = 'monthly' | 'annual';
 export type LicenseState = 'active' | 'missing' | 'invalid' | 'not_started' | 'expired' | 'unconfigured';
 
-export interface SchoolLicensePayload {
+export interface SignedSchoolLicensePayload {
   schemaVersion: 1;
   licenseId: string;
   schoolId: string;
   schoolName: string;
   plan: LicensePlan;
   entitlement?: LicenseTier;
+  modules?: string[];
   startsAt: string;
   expiresAt: string;
   issuedAt: string;
 }
 
+export interface SchoolLicensePayload extends Omit<SignedSchoolLicensePayload, 'modules'> {
+  modules: string[];
+}
+
 export interface SignedSchoolLicense {
-  payload: SchoolLicensePayload;
+  payload: SignedSchoolLicensePayload;
   signature: string;
 }
 
@@ -51,7 +56,7 @@ function addPlanPeriod(startsAt: string, plan: LicensePlan): string {
   return expiration.toISOString();
 }
 
-function isValidPayload(payload: unknown): payload is SchoolLicensePayload {
+function isValidPayload(payload: unknown): payload is SignedSchoolLicensePayload {
   if (!payload || typeof payload !== 'object') return false;
   const candidate = payload as Record<string, unknown>;
   return candidate.schemaVersion === 1 &&
@@ -63,6 +68,16 @@ function isValidPayload(payload: unknown): payload is SchoolLicensePayload {
       candidate.entitlement === 'trial' ||
       candidate.entitlement === 'standard' ||
       candidate.entitlement === 'premium') &&
+    (candidate.modules === undefined ||
+      (
+        Array.isArray(candidate.modules) &&
+        candidate.modules.length <= 50 &&
+        candidate.modules.every(module =>
+          typeof module === 'string' &&
+          /^[a-z][a-z0-9_-]{0,63}$/.test(module)
+        ) &&
+        new Set(candidate.modules).size === candidate.modules.length
+      )) &&
     isCanonicalDate(candidate.startsAt) &&
     isCanonicalDate(candidate.expiresAt) &&
     isCanonicalDate(candidate.issuedAt) &&
@@ -94,8 +109,8 @@ export function getLicenseStatus(
     return { ...status, state: 'invalid' };
   }
 
-  const payload = license.payload;
-  if (payload.schoolId !== schoolId) return { ...status, state: 'invalid' };
+  const signedPayload = license.payload;
+  if (signedPayload.schoolId !== schoolId) return { ...status, state: 'invalid' };
   const signatureBytes = Buffer.from(license.signature, 'base64');
   if (signatureBytes.length !== 64) return { ...status, state: 'invalid' };
 
@@ -109,7 +124,7 @@ export function getLicenseStatus(
   try {
     signatureIsValid = crypto.verify(
       null,
-      Buffer.from(JSON.stringify(payload), 'utf8'),
+      Buffer.from(JSON.stringify(signedPayload), 'utf8'),
       verifierKey,
       signatureBytes
     );
@@ -118,6 +133,10 @@ export function getLicenseStatus(
   }
   if (!signatureIsValid) return { ...status, state: 'invalid' };
 
+  const payload: SchoolLicensePayload = {
+    ...signedPayload,
+    modules: signedPayload.modules ?? [],
+  };
   const currentTime = now.getTime();
   const state: LicenseState = currentTime < new Date(payload.startsAt).getTime()
     ? 'not_started'
