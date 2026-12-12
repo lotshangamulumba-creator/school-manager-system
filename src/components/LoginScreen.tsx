@@ -46,9 +46,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, school
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 mb-3">
             <img src={schoolProfile.logoDataUrl || '/monpilot-cat.svg'} className="h-11 w-11 object-contain" alt={`Logo de ${schoolProfile.schoolName}`} />
           </div>
-          <h1 className="text-2xl font-black text-slate-950 tracking-tight">MonPilot School ERP</h1>
+          <h1 className="text-2xl font-black text-slate-950 tracking-tight">MonPilot ERP Scolaire</h1>
           <p className="text-xs text-slate-600 font-semibold mt-1">
-            School ERP
+            Gestion scolaire
           </p>
           <p className="text-xs text-slate-500 font-semibold mt-1">
             {schoolProfile.schoolName}

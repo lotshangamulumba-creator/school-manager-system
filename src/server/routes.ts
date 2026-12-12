@@ -287,7 +287,7 @@ apiRouter.use(authMiddleware, (req: AuthenticatedRequest, res: Response, next) =
     schoolId: status.schoolId,
     error: status.state === 'expired'
       ? 'La licence de cette école a expiré.'
-      : 'Une licence valide est nécessaire pour utiliser MonPilot School ERP.',
+      : 'Une licence valide est nécessaire pour utiliser MonPilot ERP Scolaire.',
   });
 
 });
@@ -956,7 +956,7 @@ apiRouter.get('/backup/export', authMiddleware, requireRoles(['ADMIN']), (req: A
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-zA-Z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '') || 'ecole';
-  res.setHeader('Content-Disposition', `attachment; filename="${schoolSlug}_backup_${Date.now()}.json"`);
+  res.setHeader('Content-Disposition', `attachment; filename="${schoolSlug}_sauvegarde_${Date.now()}.json"`);
   res.send(JSON.stringify(data, null, 2));
 });
 

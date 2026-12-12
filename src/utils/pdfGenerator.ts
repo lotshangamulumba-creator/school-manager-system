@@ -1,7 +1,6 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { SchoolProfile, StudentTrimesterResult, SchoolLevel } from '../types';
-import { Language } from './translations';
 import { DEFAULT_SCHOOL_PROFILE } from '../data/schoolProfile';
 import { contrastingTextColor, hexToRgb } from './colors';
 
@@ -36,7 +35,6 @@ export function renderStudentBulletinPage(
   level: SchoolLevel,
   trimester: string,
   classTotalStudents: number,
-  lang: Language = 'fr',
   schoolProfile: SchoolProfile = DEFAULT_SCHOOL_PROFILE
 ) {
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -44,7 +42,6 @@ export function renderStudentBulletinPage(
   // Watermark MonPilot
   drawWatermark(doc, pageWidth, schoolProfile);
 
-  const isEn = lang === 'en';
   const primaryColor = hexToRgb(schoolProfile.primaryColor);
   const primaryTextColor = contrastingTextColor(schoolProfile.primaryColor);
   const secondaryTextColor = contrastingTextColor(schoolProfile.secondaryColor);
@@ -53,23 +50,13 @@ export function renderStudentBulletinPage(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(15, 23, 42);
-  doc.text(isEn ? 'REPUBLIC OF THE CONGO' : 'RÉPUBLIQUE DU CONGO', 14, 14);
+  doc.text('RÉPUBLIQUE DU CONGO', 14, 14);
   doc.setFont('helvetica', 'italic');
   doc.setFontSize(7.5);
   doc.setTextColor(100, 116, 139);
-  doc.text(schoolProfile.motto || (isEn ? 'Unity - Work - Progress' : 'Unité - Travail - Progrès'), 14, 18);
-  doc.text(
-    isEn
-      ? 'MINISTRY OF PRESCHOOL, PRIMARY, SECONDARY'
-      : "MINISTÈRE DE L'ENSEIGNEMENT PRÉSCOLAIRE,",
-    14,
-    22
-  );
-  doc.text(
-    isEn ? 'EDUCATION AND LITERACY' : 'PRIMAIRE, SECONDAIRE ET DE L’ALPHABÉTISATION',
-    14,
-    26
-  );
+  doc.text(schoolProfile.motto || 'Unité - Travail - Progrès', 14, 18);
+  doc.text("MINISTÈRE DE L'ENSEIGNEMENT PRÉSCOLAIRE,", 14, 22);
+  doc.text('PRIMAIRE, SECONDAIRE ET DE L’ALPHABÉTISATION', 14, 26);
 
   // School Header
   doc.setFont('helvetica', 'bold');
@@ -83,7 +70,7 @@ export function renderStudentBulletinPage(
   doc.text(schoolProfile.address || schoolProfile.city, pageWidth - 14, 18, { align: 'right', maxWidth: 90 });
   const contactLine = [schoolProfile.phone, schoolProfile.email].filter(Boolean).join(' • ');
   if (contactLine) doc.text(contactLine, pageWidth - 14, 22, { align: 'right', maxWidth: 90 });
-  doc.text(isEn ? 'Academic Year: 2025 - 2026' : 'Année Scolaire : 2025 - 2026', pageWidth - 14, 26, {
+  doc.text('Année Scolaire : 2025 - 2026', pageWidth - 14, 26, {
     align: 'right', maxWidth: 90,
   });
   addSchoolLogo(doc, schoolProfile, pageWidth / 2 - 7, 9, 14);
@@ -99,9 +86,7 @@ export function renderStudentBulletinPage(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(...primaryTextColor);
-  const titleText = isEn
-    ? `STUDENT REPORT CARD - ${trimester.toUpperCase()}`
-    : `BULLETIN DE NOTES DU ${trimester.toUpperCase()}`;
+  const titleText = `BULLETIN DE NOTES DU ${trimester.toUpperCase()}`;
   doc.text(titleText, pageWidth / 2, 38.5, { align: 'center' });
 
   // Student Identity Box
@@ -112,29 +97,17 @@ export function renderStudentBulletinPage(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(15, 23, 42);
-  doc.text(
-    `${isEn ? 'Student' : 'Élève'} : ${res.student.lastName.toUpperCase()} ${res.student.firstName}`,
-    18,
-    51
-  );
-  doc.text(`${isEn ? 'ID' : 'Matricule'} : ${res.student.id}`, pageWidth - 60, 51);
+  doc.text(`Élève : ${res.student.lastName.toUpperCase()} ${res.student.firstName}`, 18, 51);
+  doc.text(`Matricule : ${res.student.id}`, pageWidth - 60, 51);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(71, 85, 105);
-  doc.text(
-    `${isEn ? 'Level & Class' : 'Niveau & Classe'} : ${level} - ${className} (${isEn ? 'Enrolled' : 'Effectif'} : ${classTotalStudents})`,
-    18,
-    56
-  );
-  doc.text(
-    `${isEn ? 'Gender' : 'Sexe'} : ${res.student.gender}  |  ${isEn ? 'DOB' : 'Né(e) le'} : ${res.student.dob}`,
-    pageWidth - 60,
-    56
-  );
+  doc.text(`Niveau & Classe : ${level} - ${className} (Effectif : ${classTotalStudents})`, 18, 56);
+  doc.text(`Sexe : ${res.student.gender}  |  Né(e) le : ${res.student.dob}`, pageWidth - 60, 56);
 
-  doc.text(`${isEn ? 'Parent Phone' : 'Contact Parents'} : ${res.student.parentPhone}`, 18, 61);
-  doc.text(`${isEn ? 'Term' : 'Session'} : ${isEn ? 'Regular Trimester' : 'Trimestrielle Régulière'}`, pageWidth - 60, 61);
+  doc.text(`Contact Parents : ${res.student.parentPhone}`, 18, 61);
+  doc.text('Session : Trimestrielle Régulière', pageWidth - 60, 61);
 
   // Subject Grades Table
   const subjectRows = res.subjectResults.map((sr) => [
@@ -148,9 +121,7 @@ export function renderStudentBulletinPage(
     sr.appreciation,
   ]);
 
-  const headers = isEn
-    ? [['Subjects & Specialties', 'Coeff', 'Evals', 'HW', 'Avg/20', 'Points', 'Subject Rank', 'Appreciation']]
-    : [['Matières & Spécialités', 'Coeff', 'Éval.', 'Devoirs', 'Moy./20', 'Points', 'Rang Matière', 'Appréciation']];
+  const headers = [['Matières & Spécialités', 'Coeff', 'Éval.', 'Devoirs', 'Moy./20', 'Points', 'Rang Matière', 'Appréciation']];
 
   autoTable(doc, {
     startY: 67,
@@ -189,41 +160,39 @@ export function renderStudentBulletinPage(
   const specialtyAverage = (average: number | null) =>
     average === null ? '' : `${average.toFixed(2)} / 20`;
   const specialtyRank = (rank: number | null, rankedCount: number) =>
-    rank === null ? '' : `${rank}e ${isEn ? 'out of' : 'sur'} ${rankedCount}`;
+    rank === null ? '' : `${rank}e sur ${rankedCount}`;
   const summaryRows = [
     [
-      isEn ? 'SCIENCES Specialty (Math, Physics, SVT)' : 'Spécialité SCIENCES (Maths, Phys., SVT)',
+      'Spécialité SCIENCES (Maths, Phys., SVT)',
       specialtyAverage(res.sciencesAvg),
       specialtyRank(res.sciencesRank, res.sciencesStudentCount),
-      isEn ? 'Total Points :' : 'Total des Points :',
+      'Total des Points :',
       `${res.totalPoints.toFixed(2)}`,
     ],
     [
-      isEn ? 'LITERATURE Specialty (French, English, Hist-Geo)' : 'Spécialité LITTÉRATURE (Français, Anglais, H-G)',
+      'Spécialité LITTÉRATURE (Français, Anglais, H-G)',
       specialtyAverage(res.literatureAvg),
       specialtyRank(res.literatureRank, res.literatureStudentCount),
-      isEn ? 'Total Coefficients :' : 'Total Coefficients :',
+      'Total Coefficients :',
       `${res.totalCoeff}`,
     ],
     [
-      isEn ? 'PHYSICAL EDUCATION Specialty (PE)' : 'Spécialité SPORTIVE (EPS)',
+      'Spécialité SPORTIVE (EPS)',
       specialtyAverage(res.epsAvg),
       specialtyRank(res.epsRank, res.epsStudentCount),
-      isEn ? 'TRIMESTER AVERAGE :' : 'MOYENNE TRIMESTRIELLE :',
+      'MOYENNE TRIMESTRIELLE :',
       `${res.generalAvg.toFixed(2)} / 20`,
     ],
     [
-      isEn ? 'Council Official Honors :' : 'Mention Officielle du Conseil :',
+      'Mention Officielle du Conseil :',
       res.mention.split('(')[0].trim(),
       '',
-      isEn ? 'OVERALL CLASS RANK :' : 'RANG GÉNÉRAL :',
-      `${res.generalRank}e ${isEn ? 'out of' : 'sur'} ${classTotalStudents}`,
+      'RANG GÉNÉRAL :',
+      `${res.generalRank}e sur ${classTotalStudents}`,
     ],
   ];
 
-  const summaryHeaders = isEn
-    ? [['RANKING BY SPECIALTY', 'AVERAGE', 'SPECIALTY RANK', 'GENERAL RECAP', 'RESULT']]
-    : [['CLASSEMENT PAR SPÉCIALITÉ', 'MOYENNE', 'RANG SPÉCIALITÉ', 'RÉCAPITULATIF GÉNÉRAL', 'RÉSULTAT']];
+  const summaryHeaders = [['CLASSEMENT PAR SPÉCIALITÉ', 'MOYENNE', 'RANG SPÉCIALITÉ', 'RÉCAPITULATIF GÉNÉRAL', 'RÉSULTAT']];
 
   autoTable(doc, {
     startY: tableFinalY + 5,
@@ -256,8 +225,8 @@ export function renderStudentBulletinPage(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
   doc.setTextColor(15, 23, 42);
-  doc.text(isEn ? 'Head Teacher / Homeroom' : 'Le Titulaire / Professeur Principal', 25, sigY);
-  doc.text(isEn ? 'Parents / Guardians Signature' : 'Signature des Parents / Tuteurs', pageWidth / 2, sigY, {
+  doc.text('Le Titulaire / Professeur Principal', 25, sigY);
+  doc.text('Signature des Parents / Tuteurs', pageWidth / 2, sigY, {
     align: 'center',
   });
   doc.text(schoolProfile.principalName, pageWidth - 25, sigY, {
@@ -267,8 +236,8 @@ export function renderStudentBulletinPage(
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor(148, 163, 184);
-  doc.text(isEn ? 'Observation & Stamp' : 'Observation & Visa', 32, sigY + 16);
-  doc.text(isEn ? 'Date & Signature' : 'Date & Signature', pageWidth / 2, sigY + 16, { align: 'center' });
+  doc.text('Observation & Visa', 32, sigY + 16);
+  doc.text('Date & Signature', pageWidth / 2, sigY + 16, { align: 'center' });
   doc.text(schoolProfile.directorOfStudiesName, pageWidth - 32, sigY + 16, { align: 'right' });
 }
 
@@ -281,7 +250,6 @@ export function generateStudentBulletinPDF(
   level: SchoolLevel,
   trimester: string,
   classTotalStudents: number,
-  lang: Language = 'fr',
   schoolProfile: SchoolProfile = DEFAULT_SCHOOL_PROFILE
 ) {
   const doc = new jsPDF({
@@ -290,7 +258,7 @@ export function generateStudentBulletinPDF(
     format: 'a4',
   });
 
-  renderStudentBulletinPage(doc, res, className, level, trimester, classTotalStudents, lang, schoolProfile);
+  renderStudentBulletinPage(doc, res, className, level, trimester, classTotalStudents, schoolProfile);
 
   const fileName = `Bulletin_${res.student.lastName}_${res.student.firstName}_${className.replace(/\s+/g, '_')}_${trimester.replace(/\s+/g, '_')}.pdf`;
   doc.save(fileName);
@@ -305,7 +273,6 @@ export function generateAllClassBulletinsCombinedPDF(
   className: string,
   level: SchoolLevel,
   trimester: string,
-  lang: Language = 'fr',
   schoolProfile: SchoolProfile = DEFAULT_SCHOOL_PROFILE
 ) {
   if (!results || results.length === 0) return;
@@ -320,13 +287,10 @@ export function generateAllClassBulletinsCombinedPDF(
     if (index > 0) {
       doc.addPage();
     }
-    renderStudentBulletinPage(doc, res, className, level, trimester, results.length, lang, schoolProfile);
+    renderStudentBulletinPage(doc, res, className, level, trimester, results.length, schoolProfile);
   });
 
-  const fileName =
-    lang === 'en'
-      ? `All_Bulletins_Combined_${className.replace(/\s+/g, '_')}_${trimester.replace(/\s+/g, '_')}.pdf`
-      : `Bulletins_Complets_Classe_${className.replace(/\s+/g, '_')}_${trimester.replace(/\s+/g, '_')}.pdf`;
+  const fileName = `Bulletins_Complets_Classe_${className.replace(/\s+/g, '_')}_${trimester.replace(/\s+/g, '_')}.pdf`;
 
   doc.save(fileName);
 }
@@ -339,7 +303,6 @@ export function generateClassResultsPDF(
   className: string,
   level: SchoolLevel,
   trimester: string,
-  lang: Language = 'fr',
   schoolProfile: SchoolProfile = DEFAULT_SCHOOL_PROFILE
 ) {
   const doc = new jsPDF({
@@ -349,7 +312,6 @@ export function generateClassResultsPDF(
   });
 
   const pageWidth = doc.internal.pageSize.getWidth();
-  const isEn = lang === 'en';
   const primaryColor = hexToRgb(schoolProfile.primaryColor);
   const primaryTextColor = contrastingTextColor(schoolProfile.primaryColor);
 
@@ -360,23 +322,13 @@ export function generateClassResultsPDF(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
   doc.setTextColor(15, 23, 42);
-  doc.text(isEn ? 'REPUBLIC OF THE CONGO' : 'RÉPUBLIQUE DU CONGO', 14, 15);
+  doc.text('RÉPUBLIQUE DU CONGO', 14, 15);
   doc.setFont('helvetica', 'italic');
   doc.setFontSize(8);
   doc.setTextColor(100, 116, 139);
-  doc.text(schoolProfile.motto || (isEn ? 'Unity - Work - Progress' : 'Unité - Travail - Progrès'), 14, 19);
-  doc.text(
-    isEn
-      ? 'MINISTRY OF PRESCHOOL, PRIMARY, SECONDARY'
-      : "MINISTÈRE DE L'ENSEIGNEMENT PRÉSCOLAIRE,",
-    14,
-    23
-  );
-  doc.text(
-    isEn ? 'EDUCATION AND LITERACY' : 'PRIMAIRE, SECONDAIRE ET DE L’ALPHABÉTISATION',
-    14,
-    27
-  );
+  doc.text(schoolProfile.motto || 'Unité - Travail - Progrès', 14, 19);
+  doc.text("MINISTÈRE DE L'ENSEIGNEMENT PRÉSCOLAIRE,", 14, 23);
+  doc.text('PRIMAIRE, SECONDAIRE ET DE L’ALPHABÉTISATION', 14, 27);
 
   // Header - School profile
   doc.setFont('helvetica', 'bold');
@@ -391,7 +343,7 @@ export function generateClassResultsPDF(
   const contactLine = [schoolProfile.phone, schoolProfile.email].filter(Boolean).join(' • ');
   if (contactLine) doc.text(contactLine, pageWidth - 14, 23, { align: 'right', maxWidth: 90 });
   doc.text(
-    `${level.toUpperCase()} • ${isEn ? 'Academic Year' : 'Année Scolaire'} 2025-2026 • ${isEn ? 'Class' : 'Classe'} : ${className}`,
+    `${level.toUpperCase()} • Année Scolaire 2025-2026 • Classe : ${className}`,
     pageWidth - 14,
     27,
     { align: 'right', maxWidth: 90 }
@@ -409,9 +361,7 @@ export function generateClassResultsPDF(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(...primaryTextColor);
-  const palmaresTitle = isEn
-    ? `CLASS PALMARÈS (ACADEMIC RESULTS) - ${trimester.toUpperCase()}`
-    : `PALMARÈS DES RÉSULTATS TRIMESTRIELS - ${trimester.toUpperCase()}`;
+  const palmaresTitle = `PALMARÈS DES RÉSULTATS TRIMESTRIELS - ${trimester.toUpperCase()}`;
   doc.text(palmaresTitle, pageWidth / 2, 42.5, { align: 'center' });
 
   // Table Data
@@ -426,9 +376,7 @@ export function generateClassResultsPDF(
     r.mention.split('(')[0].trim(),
   ]);
 
-  const headers = isEn
-    ? [['Rank', 'ID', 'Student Full Name', 'Sciences', 'Literature', 'PE', 'Average', 'School Honors']]
-    : [['Rang', 'Matricule', 'Nom & Prénom de l’Élève', 'Sciences', 'Littérature', 'EPS', 'Moyenne', 'Mention']];
+  const headers = [['Rang', 'Matricule', 'Nom & Prénom de l’Élève', 'Sciences', 'Littérature', 'EPS', 'Moyenne', 'Mention']];
 
   autoTable(doc, {
     startY: 51,
@@ -480,9 +428,7 @@ export function generateClassResultsPDF(
     doc.setFontSize(8);
     doc.setTextColor(...primaryColor);
 
-    const statsText = isEn
-      ? `STATISTICS: Enrolled: ${results.length} students | Class Average: ${classAvg}/20 | Highest: ${highest} | Lowest: ${lowest} | Pass (>=10): ${passRate}% (${passCount}/${results.length})`
-      : `STATISTIQUES : Effectif: ${results.length} élèves | Moyenne de Classe: ${classAvg}/20 | Plus Forte: ${highest} | Plus Faible: ${lowest} | Réussite (>=10): ${passRate}% (${passCount}/${results.length})`;
+    const statsText = `STATISTIQUES : Effectif: ${results.length} élèves | Moyenne de Classe: ${classAvg}/20 | Plus Forte: ${highest} | Plus Faible: ${lowest} | Réussite (>=10): ${passRate}% (${passCount}/${results.length})`;
 
     doc.text(statsText, pageWidth / 2, finalY + 14.5, { align: 'center' });
   }
@@ -492,14 +438,14 @@ export function generateClassResultsPDF(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(15, 23, 42);
-  doc.text(isEn ? 'Head Teacher / Homeroom' : 'Le Professeur Principal', 35, sigY);
+  doc.text('Le Professeur Principal', 35, sigY);
   doc.text(schoolProfile.directorOfStudiesName, pageWidth - 70, sigY);
 
   doc.setFont('helvetica', 'italic');
   doc.setFontSize(7.5);
   doc.setTextColor(148, 163, 184);
-  doc.text(isEn ? 'Visa & Signature' : 'Visa & Signature', 40, sigY + 15);
-  doc.text(isEn ? 'Official School Stamp' : 'Cachet de l’Établissement', pageWidth - 65, sigY + 15);
+  doc.text('Visa & Signature', 40, sigY + 15);
+  doc.text('Cachet de l’Établissement', pageWidth - 65, sigY + 15);
 
   const schoolFileName = schoolProfile.schoolName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_');
   doc.save(`Palmares_${schoolFileName}_${className.replace(/\s+/g, '_')}_${trimester.replace(/\s+/g, '_')}.pdf`);

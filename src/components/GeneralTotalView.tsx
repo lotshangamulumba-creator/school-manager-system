@@ -20,14 +20,12 @@ import { contrastingTextColor, hexToRgb } from '../utils/colors';
 interface GeneralTotalViewProps {
   stats: EstablishmentSpecialtyStat;
   trimester: string;
-  isFrench: boolean;
   schoolProfile?: SchoolProfile;
 }
 
 export const GeneralTotalView: React.FC<GeneralTotalViewProps> = ({
   stats,
   trimester,
-  isFrench,
   schoolProfile = DEFAULT_SCHOOL_PROFILE,
 }) => {
   const [selectedLevelFilter, setSelectedLevelFilter] = useState<'ALL' | SchoolLevel>('ALL');
@@ -195,18 +193,14 @@ export const GeneralTotalView: React.FC<GeneralTotalViewProps> = ({
           <div className="flex items-center gap-2">
             <Layers className="w-5 h-5 text-[#1E3A5F]" />
             <h2 className="text-base md:text-lg font-bold text-slate-800">
-              {isFrench
-                ? 'Total Général & Moyennes par Spécialité'
-                : 'General Total & Specialty Averages'}
+              Total Général & Moyennes par Spécialité
             </h2>
             <span className="bg-[#1E3A5F] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">
               {trimester}
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            {isFrench
-              ? 'Synthèse complète des moyennes par spécialité (Sciences, Littérature, EPS) pour chaque classe de chaque cycle'
-              : 'Complete summary of specialty averages (Sciences, Literature, PE) for each class across all school levels'}
+            Synthèse complète des moyennes par spécialité (Sciences, Littérature, EPS) pour chaque classe de chaque cycle
           </p>
         </div>
 
@@ -214,7 +208,7 @@ export const GeneralTotalView: React.FC<GeneralTotalViewProps> = ({
           {/* Export PDF Button */}
           <MidnightButton onClick={handleExportPdf} size="sm">
             <Download className="w-4 h-4 mr-1.5 inline" />
-            {isFrench ? 'Exporter Bilan PDF' : 'Export Summary PDF'}
+            Exporter Bilan PDF
           </MidnightButton>
         </div>
       </div>
@@ -314,7 +308,7 @@ export const GeneralTotalView: React.FC<GeneralTotalViewProps> = ({
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
             }`}
           >
-            {lvl === 'ALL' ? (isFrench ? 'Tous les Cycles' : 'All Levels') : lvl}
+            {lvl === 'ALL' ? 'Tous les Cycles' : lvl}
           </button>
         ))}
       </div>
@@ -331,7 +325,7 @@ export const GeneralTotalView: React.FC<GeneralTotalViewProps> = ({
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#1E3A5F]"></span>
                 <h3 className="font-bold text-sm text-slate-800">
-                  {isFrench ? `Cycle : ${lvlStat.level}` : `Level: ${lvlStat.level}`}
+                  Cycle : {lvlStat.level}
                 </h3>
                 <span className="text-xs text-slate-500">
                   ({lvlStat.classesCount} classes • {lvlStat.totalStudents} élèves évalués)
@@ -441,9 +435,7 @@ export const GeneralTotalView: React.FC<GeneralTotalViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-600/60 pb-4 mb-4">
             <div>
               <h3 className="text-base md:text-lg font-black tracking-wide text-sky-200">
-                {isFrench
-                  ? `GRAND TOTAL GÉNÉRAL • ${schoolProfile.schoolName.toUpperCase()}`
-                  : `GRAND GENERAL TOTAL • ${schoolProfile.schoolName.toUpperCase()}`}
+                {`GRAND TOTAL GÉNÉRAL • ${schoolProfile.schoolName.toUpperCase()}`}
               </h3>
               <p className="text-xs text-sky-100">
                 Consolidation globale de tous les niveaux scolaires (Primaire, Collège, Lycée) pour le{' '}

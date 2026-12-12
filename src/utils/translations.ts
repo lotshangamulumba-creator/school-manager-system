@@ -1,8 +1,6 @@
-export type Language = 'fr' | 'en';
-
 export const TRANSLATIONS = {
   fr: {
-    appTitle: 'MonPilot School ERP',
+    appTitle: 'MonPilot ERP Scolaire',
     schoolName: 'Établissement scolaire',
     schoolLocation: 'Ville et pays',
     level: 'Cycle / Niveau',
@@ -13,10 +11,6 @@ export const TRANSLATIONS = {
     firstTrimester: '1er Trimestre',
     secondTrimester: '2ème Trimestre',
     thirdTrimester: '3ème Trimestre',
-    language: 'Langue',
-    langFr: 'Français',
-    langEn: 'English',
-
     // Tabs
     tabStudents: 'Élèves & Import',
     tabGrades: 'Évaluations & Devoirs',
@@ -92,97 +86,5 @@ export const TRANSLATIONS = {
     primary: 'Primaire',
     college: 'Collège',
     lycee: 'Lycée',
-  },
-  en: {
-    appTitle: 'MonPilot School ERP',
-    schoolName: 'School',
-    schoolLocation: 'City and country',
-    level: 'Cycle / Level',
-    currentClass: 'Class',
-    addClass: '+ Class',
-    manageSubjects: 'Subjects & Coeffs',
-    trimester: 'Trimester',
-    firstTrimester: '1st Trimester',
-    secondTrimester: '2nd Trimester',
-    thirdTrimester: '3rd Trimester',
-    language: 'Language',
-    langFr: 'Français',
-    langEn: 'English',
-
-    // Tabs
-    tabStudents: 'Students & Import',
-    tabGrades: 'Evaluations & Homework',
-    tabRankings: 'Rankings & Specialties',
-    tabReports: 'PDF Report Cards',
-    tabGeneralTotal: 'General Total & Specialties',
-    tabPython: 'Python Code (.py)',
-
-    // Actions & Tools
-    enterGradesButton: 'Enter Grades',
-
-    // Students tab
-    registerStudent: 'Register Student',
-    importWordExcel: 'Import Word / Excel',
-    enrolledStudents: 'students enrolled',
-    matricule: 'Student ID',
-    fullName: 'Full Name',
-    birthDate: 'Birth Date',
-    gender: 'Gender',
-    parentPhone: 'Parent Phone (Congo)',
-    actions: 'Actions',
-    noStudents: 'No students in this class. Click "Register Student" or "Import Word / Excel".',
-    editStudent: 'Edit student',
-    deleteStudent: 'Delete student',
-
-    // Grades tab
-    subjectToGrade: 'Subject to evaluate:',
-    formulaNotice: 'Official formula: CA = (Evaluations + HW1 + HW2) / 3  •  Average = (CA + 2 × COMPOSITION) / 3',
-    evalNotes: 'Evaluation Notes (/20)',
-    eval1: 'Eval 1 (/20)',
-    eval2: 'Eval 2 (/20)',
-    dev1: 'HW 1 (/20)',
-    dev2: 'HW 2 (/20)',
-    dev3: 'HW 3 (/20)',
-    composition: 'COMPOSITION (/20)',
-    subjectAverage: 'Average /20',
-    enterGrades: 'Enter Grades',
-
-    // General Total tab
-    generalTotalTitle: 'Grand General Total & Specialty Summary',
-    generalTotalSubtitle: 'Averages by specialists (Sciences, Literature, PE) for each class of each level (Primary, Middle School, High School)',
-    levelTotal: 'Level Total / Average',
-    establishmentGrandTotal: 'ESTABLISHMENT GRAND GENERAL TOTAL',
-
-    // Rankings tab
-    evaluatedCount: 'Evaluated count',
-    classAverage: 'Class Average',
-    highestAverage: 'Highest Average',
-    specialtiesEvaluated: 'Sciences • Literature • PE',
-    overallRank: 'Overall Rank',
-    sciencesRank: 'Sciences Avg (Rank)',
-    literatureRank: 'Literature Avg (Rank)',
-    epsRank: 'PE Avg (Rank)',
-    generalAverage: 'General Average',
-    mention: 'Honors',
-    firstRank: '1st',
-
-    // Reports tab
-    pdfTitle: 'Download PDF Report Cards & Palmarès',
-    pdfSubtitle: 'With the MonPilot watermark and specialty rankings.',
-    singleCombinedPdfTitle: 'Export ONE SINGLE PDF File (All Combined Report Cards)',
-    singleCombinedPdfDesc: 'Generates and downloads a single multi-page PDF document containing all individual student report cards for the selected class and trimester. Ideal for bulk printing.',
-    singleCombinedPdfBtn: 'Download Single PDF File (All Report Cards Combined)',
-    classPalmaresTitle: 'Class Palmarès (Trimester Summary Report)',
-    classPalmaresDesc: 'Full recap table with general averages, overall class ranks, and rankings by specialty (Sciences, Literature, PE).',
-    classPalmaresBtn: 'Download Class Palmarès PDF',
-    individualDownloadsTitle: 'Individual download per student:',
-    bulletinBtn: 'PDF Card',
-    statusEstablishment: 'School',
-    statusWatermark: 'MonPilot Watermark Active',
-
-    // Levels
-    primary: 'Primary',
-    college: 'Middle School',
-    lycee: 'High School',
   },
 };

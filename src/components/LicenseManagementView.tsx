@@ -74,7 +74,7 @@ export const LicenseManagementView: React.FC<LicenseManagementViewProps> = ({
                 {status?.state === 'active' ? <ShieldCheck className="h-6 w-6 text-emerald-300" /> : <KeyRound className="h-6 w-6 text-amber-300" />}
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-300">MonPilot School ERP</p>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-300">MonPilot ERP Scolaire</p>
                 <h2 className="mt-1 text-xl font-black sm:text-2xl">
                   {blocked ? 'Licence requise pour continuer' : 'Gestion de la licence'}
                 </h2>

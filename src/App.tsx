@@ -21,7 +21,7 @@ import {
   generateStudentBulletinPDF,
   generateAllClassBulletinsCombinedPDF,
 } from './utils/pdfGenerator';
-import { Language, TRANSLATIONS } from './utils/translations';
+import { TRANSLATIONS } from './utils/translations';
 import { MidnightButton } from './components/MidnightButton';
 import { WatermarkBackground } from './components/WatermarkBackground';
 import { StudentModal } from './components/StudentModal';
@@ -62,7 +62,6 @@ import {
   Sparkles,
   Printer,
   FileSpreadsheet,
-  Languages,
   FileStack,
   Layers,
   LogOut,
@@ -115,9 +114,7 @@ function mapApiSubject(subject: ApiSubject): Subject {
 }
 
 export default function App() {
-  // Langue de l'application (Français / English)
-  const [language, setLanguage] = useState<Language>('fr');
-  const t = TRANSLATIONS[language];
+  const t = TRANSLATIONS.fr;
 
   // Configuration académique CEMINACE
   const [level, setLevel] = useState<SchoolLevel>('Collège');
@@ -352,7 +349,7 @@ export default function App() {
     document.documentElement.style.setProperty('--school-accent', schoolProfile.accentColor);
     document.documentElement.style.setProperty('--school-on-primary', contrastingTextHex(schoolProfile.primaryColor));
     document.documentElement.style.setProperty('--school-on-secondary', contrastingTextHex(schoolProfile.secondaryColor));
-    document.title = `${schoolProfile.schoolName} · MonPilot School ERP`;
+    document.title = `${schoolProfile.schoolName} · MonPilot ERP Scolaire`;
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     if (favicon) favicon.href = schoolProfile.logoDataUrl || '/favicon.svg';
   }, [schoolProfile]);
@@ -409,17 +406,9 @@ export default function App() {
     }
   };
 
-  // Basculer la langue
-  const handleToggleLanguage = () => {
-    setLanguage((prev) => (prev === 'fr' ? 'en' : 'fr'));
-  };
-
   // Ajout d'une nouvelle classe persistée
   const handleAddClass = async () => {
-    const promptMsg =
-      language === 'fr'
-        ? `Nom de la nouvelle classe pour le niveau ${level} (ex: 3ème C, Terminale C) :`
-        : `Name of the new class for level ${level} (e.g., 3rd C, Grade 12 C):`;
+    const promptMsg = `Nom de la nouvelle classe pour le niveau ${level} (ex: 3ème C, Terminale C) :`;
     const name = window.prompt(promptMsg);
     if (name && name.trim()) {
       const trimmed = name.trim();
@@ -481,10 +470,7 @@ export default function App() {
 
   // Suppression d'un élève
   const handleDeleteStudent = (studentId: string) => {
-    const confirmMsg =
-      language === 'fr'
-        ? 'Êtes-vous sûr de vouloir supprimer cet élève du registre ?'
-        : 'Are you sure you want to remove this student from the registry?';
+    const confirmMsg = 'Êtes-vous sûr de vouloir supprimer cet élève du registre ?';
     if (window.confirm(confirmMsg)) {
       api.deleteStudent(studentId).then(() => {
         setStudents((prev) => prev.filter((s) => s.id !== studentId));
@@ -591,7 +577,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 text-white">
         <div className="w-12 h-12 rounded-full border-4 border-sky-500/20 border-t-sky-400 animate-spin mb-4" />
-        <h2 className="text-lg font-bold">MonPilot School ERP</h2>
+        <h2 className="text-lg font-bold">MonPilot ERP Scolaire</h2>
         <p className="text-xs text-slate-400">Vérification de la session en cours...</p>
       </div>
     );
@@ -659,7 +645,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-start p-2 md:p-6 text-slate-800 antialiased font-sans">
-      {/* Cadre de l'application MonPilot School ERP */}
+      {/* Cadre de l'application MonPilot ERP Scolaire */}
       <div className="relative w-full max-w-[1020px] min-h-[calc(100svh-1rem)] md:min-h-[683px] bg-[#F4F7FB] rounded-lg md:rounded-xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col">
         {/* Filigrane d'application : transparent logo "MonPilot" avec miniature école en arrière-plan */}
         <WatermarkBackground schoolProfile={schoolProfile} />
@@ -674,7 +660,7 @@ export default function App() {
             </div>
             <div className="flex min-w-0 items-center gap-1.5">
               <img src={schoolProfile.logoDataUrl || '/monpilot-cat.svg'} className="h-6 w-6 rounded-md bg-white p-0.5 object-contain" alt="" />
-              <h1 className="shrink-0 font-bold text-sm md:text-base tracking-wide text-white">MonPilot School ERP</h1>
+              <h1 className="shrink-0 font-bold text-sm md:text-base tracking-wide text-white">MonPilot ERP Scolaire</h1>
               <span className="hidden whitespace-nowrap text-sky-300 text-xs font-normal md:inline">
                 • {schoolProfile.schoolName} ({schoolProfile.city})
               </span>
@@ -750,16 +736,6 @@ export default function App() {
               </div>
             )}
 
-            {/* Bouton rapide de bascule de langue dans le bandeau */}
-            <button
-              onClick={handleToggleLanguage}
-              className="flex min-h-10 min-w-10 items-center justify-center gap-1 text-[11px] font-bold text-sky-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-[#234574] transition-colors cursor-pointer sm:min-h-0 sm:min-w-0"
-              title={language === 'fr' ? 'Switch to English' : 'Passer en Français'}
-            >
-              <Languages className="w-3 h-3 text-sky-300" />
-              <span>{language === 'fr' ? 'FR ➔ EN' : 'EN ➔ FR'}</span>
-            </button>
-
             {/* Bouton de Déconnexion */}
             <button
               onClick={() => {
@@ -776,7 +752,7 @@ export default function App() {
             <div className="text-[11px] text-sky-200 bg-[#152942] px-2 py-1 rounded border border-[#234574]">
               {trimester}
             </div>
-            <div className="hidden text-[11px] font-mono text-slate-300 sm:block">v2.0-Web</div>
+            <div className="hidden text-[11px] font-mono text-slate-300 sm:block">v2.0 — Application Web</div>
           </div>
         </div>
 
@@ -1338,7 +1314,7 @@ export default function App() {
                           {t.singleCombinedPdfTitle}
                         </h4>
                         <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">
-                          jsPDF Multi-Pages
+                          PDF multipages
                         </span>
                       </div>
                       <p className="text-xs text-slate-600 mt-0.5">
@@ -1355,7 +1331,6 @@ export default function App() {
                         currentClass,
                         level,
                         trimester,
-                        language,
                         schoolProfile
                       )
                     }
@@ -1396,7 +1371,7 @@ export default function App() {
                     <MidnightButton
                       size="sm"
                       onClick={() =>
-                        generateClassResultsPDF(classResults, currentClass, level, trimester, language, schoolProfile)
+                        generateClassResultsPDF(classResults, currentClass, level, trimester, schoolProfile)
                       }
                       icon={<Printer className="w-4 h-4" />}
                     >
@@ -1421,7 +1396,6 @@ export default function App() {
                           currentClass,
                           level,
                           trimester,
-                          language,
                           schoolProfile
                         )
                       }
@@ -1472,7 +1446,6 @@ export default function App() {
                                     level,
                                     trimester,
                                     classResults.length,
-                                    language,
                                     schoolProfile
                                   )
                                 }
@@ -1496,7 +1469,6 @@ export default function App() {
             <GeneralTotalView
               stats={establishmentStats}
               trimester={trimester}
-              isFrench={language === 'fr'}
               schoolProfile={schoolProfile}
             />
           )}
@@ -1506,7 +1478,7 @@ export default function App() {
         <div className="relative z-10 bg-slate-200 border-t border-slate-300 px-3 py-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-600">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
             <span className="max-w-full truncate whitespace-nowrap" title={`${schoolProfile.schoolName} (${schoolProfile.city})`}>
-              {language === 'fr' ? 'Établissement' : 'School'} : {schoolProfile.schoolName} ({schoolProfile.city})
+              Établissement : {schoolProfile.schoolName} ({schoolProfile.city})
             </span>
             <span>•</span>
             <span className="whitespace-nowrap">
