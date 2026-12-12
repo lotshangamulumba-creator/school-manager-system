@@ -5,6 +5,8 @@ const RESEND_EMAILS_URL = 'https://api.resend.com/emails';
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const MAX_TRACKED_CLIENTS = 10_000;
+const STUDENT_COUNT_BANDS = ['<200', '200-500', '500-1000', '>1000'] as const;
+type StudentCountBand = typeof STUDENT_COUNT_BANDS[number];
 const ALLOWED_ORIGINS = new Set([
   'https://lotshangamulumba-creator.github.io',
   'http://localhost:3000',
@@ -21,6 +23,11 @@ interface ContactRequest {
   school: string;
   role: string;
   message: string;
+  phone: string;
+  country: string;
+  city: string;
+  studentCountBand: typeof STUDENT_COUNT_BANDS[number];
+  consent: true;
 }
 
 interface RateLimitEntry {
@@ -45,10 +52,18 @@ function textField(value: unknown, minLength: number, maxLength: number): string
   return normalized;
 }
 
+function isStudentCountBand(value: unknown): value is StudentCountBand {
+  return typeof value === 'string' && STUDENT_COUNT_BANDS.some(band => band === value);
+}
+
 function validateRequest(value: unknown): ContactRequest | null {
   if (!isRecord(value)) return null;
-  const expectedFields = ['name', 'email', 'school', 'role', 'message'];
-  if (Object.keys(value).length !== expectedFields.length || Object.keys(value).some(key => !expectedFields.includes(key))) {
+  const requiredFields = ['name', 'email', 'school', 'role', 'message', 'country', 'city', 'studentCountBand', 'consent'];
+  const allowedFields = [...requiredFields, 'phone'];
+  if (
+    requiredFields.some(key => !Object.prototype.hasOwnProperty.call(value, key)) ||
+    Object.keys(value).some(key => !allowedFields.includes(key))
+  ) {
     return null;
   }
 
@@ -57,6 +72,10 @@ function validateRequest(value: unknown): ContactRequest | null {
   const school = textField(value.school, 2, 150);
   const role = textField(value.role, 2, 100);
   const message = textField(value.message, 10, 5000);
+  const phone = value.phone === undefined ? '' : textField(value.phone, 0, 40);
+  const country = textField(value.country, 2, 100);
+  const city = textField(value.city, 2, 100);
+  const studentCountBand = value.studentCountBand;
   if (
     !name ||
     !email ||
@@ -64,6 +83,14 @@ function validateRequest(value: unknown): ContactRequest | null {
     !school ||
     !role ||
     !message ||
+    phone === null ||
+    !country ||
+    !city ||
+    !isStudentCountBand(studentCountBand) ||
+    value.consent !== true ||
+    /[\r\n]/.test(phone) ||
+    /[\r\n]/.test(country) ||
+    /[\r\n]/.test(city) ||
     /[\r\n]/.test(name) ||
     /[\r\n]/.test(school) ||
     /[\r\n]/.test(role)
@@ -71,7 +98,7 @@ function validateRequest(value: unknown): ContactRequest | null {
     return null;
   }
 
-  return { name, email, school, role, message };
+  return { name, email, school, role, message, phone, country, city, studentCountBand, consent: true };
 }
 
 function applyCors(router: Router) {
@@ -156,7 +183,7 @@ export function createEduSoftEmailRouter(fetchImpl: typeof fetch = fetch): Route
       const contact = validateRequest(req.body);
       if (!contact) {
         return res.status(400).json({
-          error: 'Vérifiez les champs name, email, school, role et message.',
+          error: 'Vérifiez les champs du formulaire et confirmez le consentement.',
         });
       }
 
@@ -178,8 +205,13 @@ export function createEduSoftEmailRouter(fetchImpl: typeof fetch = fetch): Route
         '',
         `Nom : ${contact.name}`,
         `E-mail : ${contact.email}`,
+        `Téléphone / WhatsApp : ${contact.phone || 'Non renseigné'}`,
         `Établissement : ${contact.school}`,
         `Fonction : ${contact.role}`,
+        `Pays : ${contact.country}`,
+        `Ville : ${contact.city}`,
+        `Effectif approximatif : ${contact.studentCountBand}`,
+        `Consentement : ${contact.consent ? 'Oui' : 'Non'}`,
         '',
         'Message :',
         contact.message,

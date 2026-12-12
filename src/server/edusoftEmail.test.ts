@@ -6,9 +6,11 @@ import { createEduSoftEmailRouter } from './edusoftEmail.js';
 
 const providerRequests: Array<{ url: string; init?: RequestInit }> = [];
 let providerStatus = 200;
+let testClientIp = 1;
 process.env.RESEND_API_KEY = 're_test_key';
 process.env.EDUSOFT_EMAIL_FROM = 'EduSoft <contact@example.com>';
 const app = express();
+app.set('trust proxy', 1);
 app.use('/api/edusoft/contact', createEduSoftEmailRouter(async (input, init) => {
   providerRequests.push({ url: String(input), init });
   return new Response(null, { status: providerStatus });
@@ -24,12 +26,17 @@ const validRequest = {
   school: 'Example School',
   role: 'Director',
   message: 'I would like to learn more about EduSoft.',
+  phone: '+242 06 123 4567',
+  country: 'Congo',
+  city: 'Brazzaville',
+  studentCountBand: '200-500',
+  consent: true,
 };
 
 async function post(body: unknown, headers: Record<string, string> = {}) {
   const response = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `192.0.2.${testClientIp++}`, ...headers },
     body: JSON.stringify(body),
   });
   return {
@@ -62,13 +69,64 @@ test('sends validated requests to the fixed recipient with the submitter as repl
       '',
       'Nom : Ada Lovelace',
       'E-mail : ada@example.com',
+      'Téléphone / WhatsApp : +242 06 123 4567',
       'Établissement : Example School',
       'Fonction : Director',
+      'Pays : Congo',
+      'Ville : Brazzaville',
+      'Effectif approximatif : 200-500',
+      'Consentement : Oui',
       '',
       'Message :',
       'I would like to learn more about EduSoft.',
     ].join('\n'),
   });
+});
+
+test('accepts an omitted optional phone number and includes all contact details in the email', async () => {
+  const before = providerRequests.length;
+  const { response } = await post({ ...validRequest, phone: undefined });
+  assert.equal(response.status, 200);
+  const email = JSON.parse(String(providerRequests[before]?.init?.body)) as { text: string };
+  assert.match(email.text, /Téléphone \/ WhatsApp : Non renseigné/);
+  assert.match(email.text, /Pays : Congo/);
+  assert.match(email.text, /Ville : Brazzaville/);
+  assert.match(email.text, /Effectif approximatif : 200-500/);
+  assert.match(email.text, /Consentement : Oui/);
+});
+
+test('rejects legacy requests without explicit consent and requests with false consent', async () => {
+  const before = providerRequests.length;
+  const legacyRequest = {
+    name: validRequest.name,
+    email: validRequest.email,
+    school: validRequest.school,
+    role: validRequest.role,
+    message: validRequest.message,
+  };
+  const legacy = await post(legacyRequest);
+  assert.equal(legacy.response.status, 400);
+  const missingConsent = await post({ ...validRequest, consent: undefined });
+  assert.equal(missingConsent.response.status, 400);
+  const withoutConsent = await post({ ...validRequest, consent: false });
+  assert.equal(withoutConsent.response.status, 400);
+  assert.equal(providerRequests.length, before);
+});
+
+test('rejects invalid new field sizes and student-count bands without sending email', async () => {
+  const before = providerRequests.length;
+  for (const invalid of [
+    { ...validRequest, phone: '1'.repeat(41) },
+    { ...validRequest, phone: '123\r\nBcc: other@example.com' },
+    { ...validRequest, country: 'C'.repeat(101) },
+    { ...validRequest, country: 'Congo\nCity: Other' },
+    { ...validRequest, city: 'B'.repeat(101) },
+    { ...validRequest, studentCountBand: '100-200' },
+  ]) {
+    const result = await post(invalid);
+    assert.equal(result.response.status, 400);
+  }
+  assert.equal(providerRequests.length, before);
 });
 
 test('rejects spoofed recipient fields, malformed email addresses, and unapproved origins', async () => {

@@ -69,7 +69,36 @@ MonPilot peut être déployé comme un seul service Node.js : Express sert l'API
 
 ### Demandes EduSoft Worldwide
 
-L'API reçoit les demandes par `POST /api/edusoft/contact` en JSON (`name`, `email`, `school`, `role`, `message`) et les transmet à `lotshanga.mulumba@gmail.com`. Pour activer l'envoi dans Railway :
+L'API reçoit les demandes par `POST /api/edusoft/contact` en JSON et les transmet à
+`lotshanga.mulumba@gmail.com`. Les champs `name`, `email`, `school`, `role`, `message`,
+`country`, `city`, `studentCountBand` et `consent` sont requis; `consent` doit être le
+booléen `true`. `phone` (téléphone/WhatsApp) est facultatif. Exemple :
+
+```json
+{
+  "name": "Ada Lovelace",
+  "email": "ada@example.com",
+  "school": "Example School",
+  "role": "Director",
+  "message": "I would like to learn more about EduSoft.",
+  "phone": "+242 06 123 4567",
+  "country": "Congo",
+  "city": "Brazzaville",
+  "studentCountBand": "200-500",
+  "consent": true
+}
+```
+
+Les valeurs permises pour `studentCountBand` sont `<200`, `200-500`, `500-1000` et
+`>1000`. Les champs `name` (2–100 caractères), `email` (3–254), `school` (2–150),
+`role` (2–100), `message` (10–5 000), `phone` (0–40), `country` et `city` (2–100 chacun)
+sont validés côté serveur. Les demandes incomplètes ou sans consentement sont refusées
+avec HTTP 400 et ne sont pas envoyées; un succès répond HTTP 200. Les cinq champs métier
+initiaux restent inchangés, mais tout client doit maintenant transmettre le consentement
+et les champs géographiques/effectif requis. La demande est transmise par e-mail et n'est
+pas écrite dans la base de données.
+
+Pour activer l'envoi dans Railway :
 
 1. Créez une clé API Resend et vérifiez le domaine d'envoi auprès du fournisseur.
 2. Ajoutez `RESEND_API_KEY` et `EDUSOFT_EMAIL_FROM` aux variables du service Railway. `EDUSOFT_EMAIL_FROM` doit utiliser une adresse du domaine vérifié.
