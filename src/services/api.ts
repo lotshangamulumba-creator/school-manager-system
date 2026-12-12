@@ -1,5 +1,5 @@
 // Service API Client pour MonPilot School ERP
-import { SchoolProfile } from '../types';
+import { SchoolProfile, UserRole } from '../types';
 
 const API_BASE = '/api';
 
@@ -8,7 +8,7 @@ export interface UserProfile {
   email: string;
   nom: string;
   prenom: string;
-  role: 'ADMIN' | 'DIRECTOR' | 'SECRETARY' | 'TEACHER' | 'PARENT' | 'STUDENT';
+  role: UserRole;
   telephone?: string;
 }
 
