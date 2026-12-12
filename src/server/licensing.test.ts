@@ -14,7 +14,6 @@ function createLicense(overrides: Partial<SignedSchoolLicense['payload']> = {}):
     schoolId: 'school-test-1',
     schoolName: 'École de test',
     plan: 'monthly',
-    modules: [],
     startsAt: '2026-01-01T00:00:00.000Z',
     expiresAt: '2026-02-01T00:00:00.000Z',
     issuedAt: '2025-12-20T10:00:00.000Z',
@@ -22,12 +21,6 @@ function createLicense(overrides: Partial<SignedSchoolLicense['payload']> = {}):
   };
   const signature = crypto.sign(null, Buffer.from(JSON.stringify(payload)), privateKey).toString('base64');
   return { payload, signature };
-}
-
-function createLegacyLicense(): SignedSchoolLicense {
-  const { modules: _modules, ...payload } = createLicense().payload;
-  const signature = crypto.sign(null, Buffer.from(JSON.stringify(payload)), privateKey).toString('base64');
-  return { payload: payload as SignedSchoolLicense['payload'], signature };
 }
 
 test('accepts a signed license only for its school and active dates', () => {
@@ -38,9 +31,19 @@ test('accepts a signed license only for its school and active dates', () => {
 });
 
 test('preserves legacy license signatures and normalizes missing modules to an empty list', () => {
-  const status = getLicenseStatus(createLegacyLicense(), 'school-test-1', 'École de test', publicKeyPem, now);
+  const status = getLicenseStatus(createLicense(), 'school-test-1', 'École de test', publicKeyPem, now);
   assert.equal(status.state, 'active');
   assert.deepEqual(status.license?.modules, []);
+});
+
+test('rejects module lists changed after a license was signed', () => {
+  const legacyLicense = createLicense();
+  legacyLicense.payload.modules = [];
+  assert.equal(getLicenseStatus(legacyLicense, 'school-test-1', 'École de test', publicKeyPem, now).state, 'invalid');
+
+  const financeLicense = createLicense({ modules: ['finance'] });
+  delete financeLicense.payload.modules;
+  assert.equal(getLicenseStatus(financeLicense, 'school-test-1', 'École de test', publicKeyPem, now).state, 'invalid');
 });
 
 test('verifies licensed modules and rejects duplicate or malformed module names', () => {

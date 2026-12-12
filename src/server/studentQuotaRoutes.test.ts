@@ -46,7 +46,6 @@ function installLicense(entitlement: 'trial' | 'standard' | 'premium') {
     schoolName: db.getData().establishmentName,
     plan: 'monthly' as const,
     entitlement,
-    modules: [],
     startsAt: startsAt.toISOString(),
     expiresAt: expiresAt.toISOString(),
     issuedAt: now.toISOString(),

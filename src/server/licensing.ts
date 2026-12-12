@@ -5,21 +5,25 @@ import type { LicenseEntitlement, LicenseTier } from './licenseEntitlements.js';
 export type LicensePlan = 'monthly' | 'annual';
 export type LicenseState = 'active' | 'missing' | 'invalid' | 'not_started' | 'expired' | 'unconfigured';
 
-export interface SchoolLicensePayload {
+export interface SignedSchoolLicensePayload {
   schemaVersion: 1;
   licenseId: string;
   schoolId: string;
   schoolName: string;
   plan: LicensePlan;
   entitlement?: LicenseTier;
-  modules: string[];
+  modules?: string[];
   startsAt: string;
   expiresAt: string;
   issuedAt: string;
 }
 
+export interface SchoolLicensePayload extends Omit<SignedSchoolLicensePayload, 'modules'> {
+  modules: string[];
+}
+
 export interface SignedSchoolLicense {
-  payload: SchoolLicensePayload;
+  payload: SignedSchoolLicensePayload;
   signature: string;
 }
 
@@ -52,7 +56,7 @@ function addPlanPeriod(startsAt: string, plan: LicensePlan): string {
   return expiration.toISOString();
 }
 
-function isValidPayload(payload: unknown): payload is SchoolLicensePayload {
+function isValidPayload(payload: unknown): payload is SignedSchoolLicensePayload {
   if (!payload || typeof payload !== 'object') return false;
   const candidate = payload as Record<string, unknown>;
   return candidate.schemaVersion === 1 &&

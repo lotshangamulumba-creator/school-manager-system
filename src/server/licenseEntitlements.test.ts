@@ -48,7 +48,7 @@ test('license issuer signs the requested commercial tier', () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'monpilot-license-issuer-'));
   const privateKeyPath = path.join(directory, 'license-private.pem');
   const outputPath = path.join(directory, 'trial-license.json');
-  const { privateKey } = crypto.generateKeyPairSync('ed25519', {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519', {
     privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
     publicKeyEncoding: { type: 'spki', format: 'pem' },
   });
@@ -61,6 +61,7 @@ test('license issuer signs the requested commercial tier', () => {
       '--school-name', 'École Trial',
       '--plan', 'annual',
       '--tier', 'trial',
+      '--modules', 'finance',
       '--starts-at', '2026-01-01',
       '--private-key', privateKeyPath,
       '--out', outputPath,
@@ -69,6 +70,16 @@ test('license issuer signs the requested commercial tier', () => {
     const license = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
     assert.equal(license.payload.entitlement, 'trial');
     assert.equal(license.payload.plan, 'annual');
+    assert.deepEqual(license.payload.modules, ['finance']);
+    assert.equal(
+      crypto.verify(
+        null,
+        Buffer.from(JSON.stringify(license.payload)),
+        publicKey,
+        Buffer.from(license.signature, 'base64')
+      ),
+      true
+    );
 
     const missingTier = spawnSync(process.execPath, [
       'scripts/issue-school-license.cjs',
