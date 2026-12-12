@@ -7,7 +7,8 @@ import { SignedSchoolLicense } from './licensing.js';
 import type { LicenseTier } from './licenseEntitlements.js';
 import { DEFAULT_SCHOOL_PROFILE } from '../data/schoolProfile.js';
 import { CEMINACE_LEVELS } from '../data/ceminaceDefaults.js';
-import { SchoolProfile } from '../types.js';
+import { SchoolProfile, UserRole } from '../types.js';
+import { FinanceStore } from './financeStore.js';
 
 export interface DbUser {
   id: string;
@@ -16,7 +17,7 @@ export interface DbUser {
   nom: string;
   prenom: string;
   telephone?: string;
-  role: 'ADMIN' | 'DIRECTOR' | 'SECRETARY' | 'TEACHER' | 'PARENT' | 'STUDENT';
+  role: UserRole;
   actif: boolean;
   createdAt: string;
   updatedAt: string;
@@ -148,9 +149,14 @@ export interface SchoolDatabase {
 
 const DB_FILE = path.resolve(process.cwd(), process.env.DATABASE_FILE || path.join('database', 'ceminace_data.json'));
 const DATA_DIR = path.dirname(DB_FILE);
+const FINANCE_DB_FILE = path.resolve(
+  process.cwd(),
+  process.env.FINANCE_DATABASE_FILE || `${DB_FILE}.finance.sqlite`
+);
 
 class DatabaseEngine {
   private data: SchoolDatabase;
+  public readonly finance: FinanceStore;
 
   private addDefaultSubjectsForMissingLevels(subjects: DbSubject[], createdAt: string): DbSubject[] {
     const levelCodes: Record<DbClass['niveau'], string> = {
@@ -180,6 +186,7 @@ class DatabaseEngine {
   constructor() {
     this.ensureDataDir();
     this.data = this.loadOrInit();
+    this.finance = new FinanceStore(FINANCE_DB_FILE, () => this.data);
   }
 
   private ensureDataDir() {
@@ -215,6 +222,10 @@ class DatabaseEngine {
           parsed.version = 2;
           migrated = true;
         }
+        if (parsed.version < 3) {
+          parsed.version = 3;
+          migrated = true;
+        }
         if (typeof parsed.schoolId !== 'string' || parsed.schoolId.length === 0) {
           parsed.schoolId = crypto.randomUUID();
           migrated = true;
@@ -241,6 +252,21 @@ class DatabaseEngine {
           parsed.schoolProfile = {
             ...DEFAULT_SCHOOL_PROFILE,
             ...parsed.schoolProfile,
+            currency: {
+              ...DEFAULT_SCHOOL_PROFILE.currency,
+              ...(parsed.schoolProfile.currency && typeof parsed.schoolProfile.currency === 'object'
+                ? parsed.schoolProfile.currency
+                : {}),
+            },
+            financeSettings: {
+              ...DEFAULT_SCHOOL_PROFILE.financeSettings,
+              ...(parsed.schoolProfile.financeSettings && typeof parsed.schoolProfile.financeSettings === 'object'
+                ? parsed.schoolProfile.financeSettings
+                : {}),
+              paymentMethods: Array.isArray(parsed.schoolProfile.financeSettings?.paymentMethods)
+                ? parsed.schoolProfile.financeSettings.paymentMethods
+                : [...DEFAULT_SCHOOL_PROFILE.financeSettings.paymentMethods],
+            },
             schoolName: typeof parsed.schoolProfile.schoolName === 'string'
               ? parsed.schoolProfile.schoolName
               : parsed.establishmentName || DEFAULT_SCHOOL_PROFILE.schoolName,
@@ -252,6 +278,11 @@ class DatabaseEngine {
             parsed.schoolProfile.logoDataUrl = null;
             migrated = true;
           }
+          if (
+            !parsed.schoolProfile.currency ||
+            !parsed.schoolProfile.financeSettings ||
+            !Array.isArray(parsed.schoolProfile.financeSettings.paymentMethods)
+          ) migrated = true;
         }
         if (parsed.establishmentName !== parsed.schoolProfile.schoolName) {
           parsed.establishmentName = parsed.schoolProfile.schoolName;
@@ -485,7 +516,7 @@ class DatabaseEngine {
     ];
 
     return {
-      version: 2,
+      version: 3,
       schoolId: crypto.randomUUID(),
       establishmentName: DEFAULT_SCHOOL_PROFILE.schoolName,
       establishmentCity: DEFAULT_SCHOOL_PROFILE.city,
