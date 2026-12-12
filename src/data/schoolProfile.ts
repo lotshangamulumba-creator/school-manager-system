@@ -13,4 +13,14 @@ export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
   secondaryColor: '#152942',
   accentColor: '#38BDF8',
   logoDataUrl: null,
+  currency: {
+    code: 'XAF',
+    symbol: 'FCFA',
+    decimals: 0,
+  },
+  financeSettings: {
+    blockReportCardOnArrears: false,
+    receiptPrefix: 'REC',
+    paymentMethods: ['cash', 'mobile_money', 'bank', 'cheque'],
+  },
 };
