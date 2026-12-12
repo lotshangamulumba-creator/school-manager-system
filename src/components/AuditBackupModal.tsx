@@ -8,6 +8,39 @@ interface AuditBackupModalProps {
   onDataRestored?: () => void;
 }
 
+const auditActionLabels: Record<string, string> = {
+  USER_LOGIN: 'Connexion utilisateur',
+  CHANGE_PASSWORD: 'Changement de mot de passe',
+  LICENSE_INSTALLED: 'Installation de licence',
+  UPDATE_SCHOOL_PROFILE: "Mise à jour du profil de l'établissement",
+  CREATE_USER: "Création d'un utilisateur",
+  UPDATE_USER: "Mise à jour d'un utilisateur",
+  CREATE_TEACHER: "Création d'un enseignant",
+  CREATE_CLASS: "Création d'une classe",
+  CREATE_SUBJECT: "Création d'une matière",
+  CREATE_STUDENT: "Inscription d'un élève",
+  DELETE_STUDENT: "Suppression d'un élève",
+  BATCH_IMPORT_STUDENTS: "Importation d'élèves",
+  BATCH_UPDATE_GRADES: 'Mise à jour des notes',
+  BACKUP_EXPORT: "Exportation d'une sauvegarde",
+  BACKUP_RESTORE: "Restauration d'une sauvegarde",
+  SYSTEM_INITIALIZATION: 'Initialisation du système'
+};
+
+const auditRoleLabels: Record<string, string> = {
+  ADMIN: 'administrateur',
+  DIRECTOR: 'directeur',
+  SECRETARY: 'secrétaire',
+  TEACHER: 'enseignant',
+  PARENT: 'parent',
+  STUDENT: 'élève'
+};
+
+const formatAuditDetails = (details?: string) =>
+  details
+    ? details.replace(/\((ADMIN|DIRECTOR|SECRETARY|TEACHER|PARENT|STUDENT)\)/g, (_, role: string) => `(${auditRoleLabels[role]})`)
+    : '-';
+
 export const AuditBackupModal: React.FC<AuditBackupModalProps> = ({ isOpen, onClose, onDataRestored }) => {
   const [logs, setLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -200,10 +233,10 @@ export const AuditBackupModal: React.FC<AuditBackupModalProps> = ({ isOpen, onCl
                           {new Date(log.createdAt).toLocaleString('fr-FR')}
                         </td>
                         <td className="py-2 px-3 font-bold text-sky-700 whitespace-nowrap">
-                          {log.action}
+                          {auditActionLabels[log.action] || 'Opération non répertoriée'}
                         </td>
                         <td className="py-2 px-3 text-slate-700 max-w-xs truncate">
-                          {log.details || '-'}
+                          {formatAuditDetails(log.details)}
                         </td>
                         <td className="py-2 px-3 text-slate-500 whitespace-nowrap">
                           {log.userEmail || 'Système'}

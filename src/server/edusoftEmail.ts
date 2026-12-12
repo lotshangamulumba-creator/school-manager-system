@@ -156,7 +156,7 @@ export function createEduSoftEmailRouter(fetchImpl: typeof fetch = fetch): Route
       const contact = validateRequest(req.body);
       if (!contact) {
         return res.status(400).json({
-          error: 'Vérifiez les champs name, email, school, role et message.',
+          error: 'Vérifiez les informations saisies dans le formulaire.',
         });
       }
 

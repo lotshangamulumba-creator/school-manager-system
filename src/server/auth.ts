@@ -21,6 +21,17 @@ export interface AuthenticatedRequest extends Request {
   };
 }
 
+const roleLabels: Record<string, string> = {
+  ADMIN: 'administrateur',
+  DIRECTOR: 'directeur',
+  SECRETARY: 'secrétaire',
+  TEACHER: 'enseignant',
+  PARENT: 'parent',
+  STUDENT: 'élève'
+};
+
+const getRoleLabel = (role: string) => roleLabels[role] || 'profil non reconnu';
+
 export function generateToken(user: DbUser): string {
   return jwt.sign(
     {
@@ -71,7 +82,7 @@ export function requireRoles(allowedRoles: string[]) {
     }
     if (!allowedRoles.includes(req.user.role)) {
       return res.status(403).json({
-        error: `Accès non autorisé pour le rôle [${req.user.role}]. Seuls les rôles [${allowedRoles.join(', ')}] y ont accès.`
+        error: `Accès non autorisé pour le profil « ${getRoleLabel(req.user.role)} ». Profils autorisés : ${allowedRoles.map(getRoleLabel).join(', ')}.`
       });
     }
     next();

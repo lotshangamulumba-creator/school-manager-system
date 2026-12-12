@@ -15,7 +15,7 @@ export const WatermarkBackground: React.FC<{ schoolProfile?: SchoolProfile }> = 
 
         {/* Text Logo MonPilot */}
         <span className="text-4xl md:text-5xl font-extrabold tracking-wider text-slate-800 uppercase font-mono">
-          MonPilot School ERP
+          MonPilot ERP Scolaire
         </span>
         <span className="text-xs font-bold tracking-widest text-slate-700 uppercase mt-1">
           {schoolProfile.schoolName} • {schoolProfile.city}
