@@ -40,7 +40,7 @@ function addPlanPeriod(startDate, plan) {
 function main() {
   const args = process.argv.slice(2);
   if (args.includes('--help') || args.length === 0) {
-    console.log('Usage: node scripts/issue-school-license.cjs --school-id ID --school-name NAME --plan monthly|annual --tier trial|standard|premium --starts-at YYYY-MM-DD --private-key PATH --out PATH');
+    console.log('Usage: node scripts/issue-school-license.cjs --school-id ID --school-name NAME --plan monthly|annual --tier trial|standard|premium --starts-at YYYY-MM-DD --private-key PATH --out PATH [--modules finance,other]');
     return;
   }
 
@@ -58,6 +58,14 @@ function main() {
   if (options['school-id'].length > 128) throw new Error('--school-id ne peut pas dépasser 128 caractères.');
   if (!options['school-name'].trim()) throw new Error('--school-name ne peut pas être vide.');
   if (options['school-name'].trim().length > 256) throw new Error('--school-name ne peut pas dépasser 256 caractères.');
+  const modules = options.modules ? options.modules.split(',') : [];
+  if (
+    modules.length > 50 ||
+    modules.some(module => !/^[a-z][a-z0-9_-]{0,63}$/.test(module)) ||
+    new Set(modules).size !== modules.length
+  ) {
+    throw new Error('--modules doit contenir des identifiants de module uniques séparés par des virgules.');
+  }
 
   const privateKey = crypto.createPrivateKey(fs.readFileSync(path.resolve(options['private-key']), 'utf8'));
   if (privateKey.asymmetricKeyType !== 'ed25519') {
@@ -73,6 +81,7 @@ function main() {
     schoolName: options['school-name'].trim(),
     plan: options.plan,
     entitlement: tier,
+    modules,
     startsAt: startDate.toISOString(),
     expiresAt: expiresAt.toISOString(),
     issuedAt: new Date().toISOString(),
