@@ -2,6 +2,22 @@ export type SchoolLevel = 'Primaire' | 'Collège' | 'Lycée';
 
 export type Specialty = 'Sciences' | 'Littérature' | 'EPS';
 
+export type UserRole = 'ADMIN' | 'ACCOUNTANT' | 'DIRECTOR' | 'SECRETARY' | 'TEACHER' | 'PARENT' | 'STUDENT';
+
+export type PaymentMethod = 'cash' | 'mobile_money' | 'bank' | 'cheque';
+
+export interface Currency {
+  code: string;
+  symbol: string;
+  decimals: number;
+}
+
+export interface FinanceSettings {
+  blockReportCardOnArrears: boolean;
+  receiptPrefix: string;
+  paymentMethods: PaymentMethod[];
+}
+
 export interface SchoolProfile {
   schoolName: string;
   city: string;
@@ -15,6 +31,119 @@ export interface SchoolProfile {
   secondaryColor: string;
   accentColor: string;
   logoDataUrl: string | null;
+  currency: Currency;
+  financeSettings: FinanceSettings;
+}
+
+export interface FeeItem {
+  id: string;
+  name: string;
+  kind: 'inscription' | 'scolarite' | 'annexe';
+  amount: number;
+  dueDates?: string[];
+  mandatory: boolean;
+}
+
+export interface FeeStructure {
+  id: string;
+  schoolId: string;
+  academicYearId: string;
+  level?: SchoolLevel;
+  classId?: string;
+  items: FeeItem[];
+  installments: Array<{ label: string; dueDate: string; percent: number }>;
+}
+
+export interface StudentDiscount {
+  label: string;
+  type: 'percent' | 'fixed';
+  value: number;
+  reason: string;
+  approvedBy: string;
+}
+
+export interface StudentAccount {
+  id: string;
+  schoolId: string;
+  studentId: string;
+  academicYearId: string;
+  discounts: StudentDiscount[];
+}
+
+export interface InvoiceLine {
+  label: string;
+  amount: number;
+  feeItemId?: string;
+}
+
+export interface Invoice {
+  id: string;
+  schoolId: string;
+  academicYearId: string;
+  studentAccountId: string;
+  number: string;
+  lines: InvoiceLine[];
+  totalDue: number;
+  issuedAt: string;
+  dueDate: string;
+}
+
+export interface Payment {
+  id: string;
+  schoolId: string;
+  academicYearId: string;
+  receiptNumber: string;
+  studentAccountId: string;
+  amount: number;
+  method: PaymentMethod;
+  reference: string;
+  receivedBy: string;
+  receivedAt: string;
+  status: 'valid' | 'reversed';
+  reversalOf?: string;
+  reversalReason?: string;
+  idempotencyKey: string;
+}
+
+export interface TeacherContract {
+  id: string;
+  schoolId: string;
+  academicYearId: string;
+  teacherId: string;
+  type: 'permanent' | 'vacataire';
+  monthlySalary?: number;
+  hourlyRate?: number;
+  startDate: string;
+  endDate?: string;
+}
+
+export interface PayrollRun {
+  id: string;
+  schoolId: string;
+  academicYearId: string;
+  month: string;
+  status: 'draft' | 'validated' | 'paid';
+  validatedBy?: string;
+  paidAt?: string;
+}
+
+export interface PayslipLine {
+  label: string;
+  kind: 'bonus' | 'deduction' | 'advance';
+  amount: number;
+}
+
+export interface Payslip {
+  id: string;
+  schoolId: string;
+  academicYearId: string;
+  payrollRunId: string;
+  teacherId: string;
+  baseAmount: number;
+  hours?: number;
+  lines: PayslipLine[];
+  net: number;
+  status: 'draft' | 'validated' | 'paid';
 }
 
 export interface Subject {

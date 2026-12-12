@@ -12,6 +12,7 @@ import {
 } from './licensing.js';
 import { DEFAULT_SCHOOL_PROFILE } from '../data/schoolProfile.js';
 import { validateSchoolProfile } from './schoolProfile.js';
+import { createUserSchema, updateUserSchema } from './userSchemas.js';
 import {
   countActiveStudents,
   getLicenseEntitlement,
@@ -358,10 +359,14 @@ apiRouter.get('/users', authMiddleware, requireRoles(['ADMIN']), (req: Request, 
 });
 
 apiRouter.post('/users', authMiddleware, requireRoles(['ADMIN']), (req: AuthenticatedRequest, res: Response) => {
-  const { email, password, nom, prenom, role, telephone } = req.body;
-  if (!email || !password || !nom || !prenom) {
-    return res.status(400).json({ error: 'Nom, prénom, email et mot de passe sont obligatoires.' });
+  const parsedInput = createUserSchema.safeParse(req.body);
+  if (!parsedInput.success) {
+    return res.status(400).json({
+      error: 'Les informations utilisateur sont invalides.',
+      details: parsedInput.error.issues.map(issue => issue.message),
+    });
   }
+  const { email, password, nom, prenom, role, telephone } = parsedInput.data;
 
   const data = db.getData();
   if (data.users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
@@ -376,7 +381,7 @@ apiRouter.post('/users', authMiddleware, requireRoles(['ADMIN']), (req: Authenti
     nom: nom.toUpperCase(),
     prenom,
     telephone,
-    role: role || 'TEACHER',
+    role,
     actif: true,
     createdAt: now,
     updatedAt: now
@@ -391,11 +396,18 @@ apiRouter.post('/users', authMiddleware, requireRoles(['ADMIN']), (req: Authenti
 });
 
 apiRouter.put('/users/:id', authMiddleware, requireRoles(['ADMIN']), (req: AuthenticatedRequest, res: Response) => {
+  const parsedInput = updateUserSchema.safeParse(req.body);
+  if (!parsedInput.success) {
+    return res.status(400).json({
+      error: 'Les informations utilisateur sont invalides.',
+      details: parsedInput.error.issues.map(issue => issue.message),
+    });
+  }
+  const { nom, prenom, role, actif, telephone, password } = parsedInput.data;
   const data = db.getData();
   const user = data.users.find(u => u.id === req.params.id);
   if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé.' });
 
-  const { nom, prenom, role, actif, telephone, password } = req.body;
   if (nom) user.nom = nom.toUpperCase();
   if (prenom) user.prenom = prenom;
   if (role) user.role = role;
