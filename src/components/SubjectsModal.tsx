@@ -132,7 +132,7 @@ export const SubjectsModal: React.FC<SubjectsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-      <div className="relative w-full max-w-2xl bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-2xl max-h-[calc(100dvh-2rem)] bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex flex-col">
         {/* Header */}
         <div className="bg-[#1E3A5F] text-white px-5 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -150,7 +150,7 @@ export const SubjectsModal: React.FC<SubjectsModalProps> = ({
           </button>
         </div>
 
-        <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div className="p-4 sm:p-5 space-y-4 min-h-0 flex-1 overflow-y-auto">
           {/* Add form */}
           {saveError && (
             <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
@@ -212,8 +212,8 @@ export const SubjectsModal: React.FC<SubjectsModalProps> = ({
           </form>
 
           {/* Table */}
-          <div className="border border-slate-200 rounded-lg overflow-hidden">
-            <table className="w-full text-left text-xs">
+          <div className="border border-slate-200 rounded-lg overflow-x-auto">
+            <table className="w-full min-w-[520px] text-left text-xs">
               <thead className="bg-[#1E3A5F] text-white">
                 <tr>
                   <th className="py-2 px-3 font-semibold">Matière</th>

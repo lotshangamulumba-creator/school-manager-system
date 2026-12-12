@@ -139,16 +139,16 @@ export const AdminDashboardView: React.FC<AdminDashboardProps> = ({ selectedTerm
 
       {/* 3. Tableau de performance par Classe */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <BarChart2 className="w-5 h-5 text-sky-600" />
             <h3 className="font-black text-slate-900 text-sm">Performance par Classe ({stats.classes?.length || 0})</h3>
           </div>
-          <span className="text-xs text-slate-500 font-medium">Formule officielle CC (1/3) + Composition (2/3)</span>
+          <span className="text-xs text-slate-500 font-medium sm:text-right">Formule officielle CC (1/3) + Composition (2/3)</span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[720px] text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                 <th className="py-2.5 px-4">Classe</th>

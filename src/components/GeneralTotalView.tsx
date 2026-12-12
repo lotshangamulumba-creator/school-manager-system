@@ -327,8 +327,8 @@ export const GeneralTotalView: React.FC<GeneralTotalViewProps> = ({
             className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden"
           >
             {/* Level Section Header */}
-            <div className="bg-slate-100/90 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-2">
+            <div className="bg-slate-100/90 border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#1E3A5F]"></span>
                 <h3 className="font-bold text-sm text-slate-800">
                   {isFrench ? `Cycle : ${lvlStat.level}` : `Level: ${lvlStat.level}`}
@@ -338,7 +338,7 @@ export const GeneralTotalView: React.FC<GeneralTotalViewProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-3 text-xs">
                 <span className="text-indigo-700 font-medium">
                   Sciences : <b>{formatAverage(lvlStat.sciencesStudentCount, lvlStat.sciencesAvg)}</b>
                 </span>
@@ -356,7 +356,7 @@ export const GeneralTotalView: React.FC<GeneralTotalViewProps> = ({
 
             {/* Classes Table */}
             <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
+              <table className="w-full min-w-[720px] text-xs text-left">
                 <thead className="bg-slate-50 text-slate-600 font-semibold uppercase text-[10px] tracking-wider border-b border-slate-200">
                   <tr>
                     <th className="py-2.5 px-4">Classe</th>

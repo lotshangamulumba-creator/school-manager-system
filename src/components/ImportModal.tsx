@@ -238,8 +238,8 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                   Élèves Détectés ({parsedStudents.length}) — Vérifiez et modifiez directement si besoin :
                 </h4>
               </div>
-              <div className="border border-slate-200 rounded-lg overflow-hidden max-h-60 overflow-y-auto">
-                <table className="w-full text-left text-xs">
+              <div className="border border-slate-200 rounded-lg overflow-auto max-h-60">
+                <table className="w-full min-w-[640px] text-left text-xs">
                   <thead className="bg-[#1E3A5F] text-white sticky top-0">
                     <tr>
                       <th className="py-2 px-2.5">Nom</th>

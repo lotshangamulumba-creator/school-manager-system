@@ -86,8 +86,8 @@ export const AuditBackupModal: React.FC<AuditBackupModalProps> = ({ isOpen, onCl
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-[#0C1E36] to-[#1E3A5F] text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="px-4 sm:px-6 py-4 bg-gradient-to-r from-[#0C1E36] to-[#1E3A5F] text-white flex items-center justify-between">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
               <ShieldCheck className="w-5 h-5 text-sky-300" />
             </div>
@@ -105,7 +105,7 @@ export const AuditBackupModal: React.FC<AuditBackupModalProps> = ({ isOpen, onCl
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto space-y-6">
+        <div className="p-4 sm:p-6 min-h-0 overflow-y-auto space-y-6">
           {message && (
             <div
               className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
@@ -180,11 +180,11 @@ export const AuditBackupModal: React.FC<AuditBackupModalProps> = ({ isOpen, onCl
               </button>
             </div>
 
-            <div className="border border-slate-200 rounded-xl overflow-hidden max-h-64 overflow-y-auto">
+            <div className="border border-slate-200 rounded-xl overflow-auto max-h-64">
               {logs.length === 0 ? (
                 <div className="p-6 text-center text-xs text-slate-400">Aucun journal d'audit enregistré.</div>
               ) : (
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[640px] text-left text-xs">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 font-bold text-slate-600 sticky top-0">
                       <th className="py-2 px-3">Date / Heure</th>

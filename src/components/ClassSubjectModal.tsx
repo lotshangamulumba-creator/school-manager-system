@@ -141,7 +141,7 @@ export const ClassSubjectModal: React.FC<ClassSubjectModalProps> = ({ isOpen, on
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto space-y-5">
+        <div className="p-4 sm:p-6 min-h-0 overflow-y-auto space-y-5">
           {message && (
             <div
               className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
@@ -210,8 +210,8 @@ export const ClassSubjectModal: React.FC<ClassSubjectModalProps> = ({ isOpen, on
               </form>
 
               {/* Table classes */}
-              <div className="border border-slate-200 rounded-xl overflow-hidden">
-                <table className="w-full text-left text-xs">
+              <div className="border border-slate-200 rounded-xl overflow-x-auto">
+                <table className="w-full min-w-[560px] text-left text-xs">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 font-bold text-slate-600">
                       <th className="py-2.5 px-3">Classe</th>
@@ -311,8 +311,8 @@ export const ClassSubjectModal: React.FC<ClassSubjectModalProps> = ({ isOpen, on
               </form>
 
               {/* Table matières */}
-              <div className="border border-slate-200 rounded-xl overflow-hidden">
-                <table className="w-full text-left text-xs">
+              <div className="border border-slate-200 rounded-xl overflow-x-auto">
+                <table className="w-full min-w-[560px] text-left text-xs">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 font-bold text-slate-600">
                       <th className="py-2.5 px-3">Matière</th>
