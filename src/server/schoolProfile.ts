@@ -1,11 +1,71 @@
-import { SchoolProfile } from '../types.js';
+import { FinanceSettings, PaymentMethod, SchoolProfile } from '../types.js';
+import { DEFAULT_SCHOOL_PROFILE } from '../data/schoolProfile.js';
 
 const MAX_LOGO_BYTES = 1024 * 1024;
 const MAX_LOGO_DATA_URL_LENGTH = Math.ceil(MAX_LOGO_BYTES * 4 / 3) + 32;
+const PAYMENT_METHODS: PaymentMethod[] = ['cash', 'mobile_money', 'bank', 'cheque'];
+
+function validateCurrency(value: unknown): SchoolProfile['currency'] | null {
+  if (value === undefined) return { ...DEFAULT_SCHOOL_PROFILE.currency };
+  if (!value || typeof value !== 'object') return null;
+  const currency = value as Record<string, unknown>;
+  if (
+    typeof currency.code !== 'string' ||
+    !/^[A-Z]{3}$/.test(currency.code) ||
+    typeof currency.symbol !== 'string' ||
+    !currency.symbol.trim() ||
+    currency.symbol.length > 16 ||
+    /[\u0000-\u001F]/.test(currency.symbol) ||
+    !Number.isInteger(currency.decimals) ||
+    (currency.decimals as number) < 0 ||
+    (currency.decimals as number) > 6
+  ) return null;
+  return {
+    code: currency.code,
+    symbol: currency.symbol.trim(),
+    decimals: currency.decimals as number,
+  };
+}
+
+function validateFinanceSettings(value: unknown): FinanceSettings | null {
+  if (value === undefined) {
+    return {
+      ...DEFAULT_SCHOOL_PROFILE.financeSettings,
+      paymentMethods: [...DEFAULT_SCHOOL_PROFILE.financeSettings.paymentMethods],
+    };
+  }
+  if (!value || typeof value !== 'object') return null;
+  const settings = value as Record<string, unknown>;
+  const blockReportCardOnArrears = settings.blockReportCardOnArrears === undefined
+    ? DEFAULT_SCHOOL_PROFILE.financeSettings.blockReportCardOnArrears
+    : settings.blockReportCardOnArrears;
+  const receiptPrefix = settings.receiptPrefix === undefined
+    ? DEFAULT_SCHOOL_PROFILE.financeSettings.receiptPrefix
+    : settings.receiptPrefix;
+  const paymentMethods = settings.paymentMethods === undefined
+    ? DEFAULT_SCHOOL_PROFILE.financeSettings.paymentMethods
+    : settings.paymentMethods;
+  if (
+    typeof blockReportCardOnArrears !== 'boolean' ||
+    typeof receiptPrefix !== 'string' ||
+    !/^[A-Za-z0-9_-]{1,12}$/.test(receiptPrefix) ||
+    !Array.isArray(paymentMethods) ||
+    !paymentMethods.every(method => PAYMENT_METHODS.includes(method as PaymentMethod)) ||
+    new Set(paymentMethods).size !== paymentMethods.length
+  ) return null;
+  return {
+    blockReportCardOnArrears,
+    receiptPrefix,
+    paymentMethods: [...paymentMethods] as PaymentMethod[],
+  };
+}
 
 export function validateSchoolProfile(input: unknown): SchoolProfile | null {
   if (!input || typeof input !== 'object') return null;
   const profile = input as Record<string, unknown>;
+  const currency = validateCurrency(profile.currency);
+  const financeSettings = validateFinanceSettings(profile.financeSettings);
+  if (!currency || !financeSettings) return null;
   const textFields = [
     ['schoolName', 160, true],
     ['city', 160, true],
@@ -60,5 +120,7 @@ export function validateSchoolProfile(input: unknown): SchoolProfile | null {
     secondaryColor: profile.secondaryColor as string,
     accentColor: profile.accentColor as string,
     logoDataUrl,
+    currency,
+    financeSettings,
   };
 }

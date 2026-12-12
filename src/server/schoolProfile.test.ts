@@ -18,6 +18,26 @@ test('normalizes and trims school identity fields', () => {
   assert.equal(profile?.address, 'Avenue 1');
 });
 
+test('supplies finance defaults for legacy profiles and validates new settings', () => {
+  const legacyProfile = { ...DEFAULT_SCHOOL_PROFILE } as Record<string, unknown>;
+  delete legacyProfile.currency;
+  delete legacyProfile.financeSettings;
+  const migrated = validateSchoolProfile(legacyProfile);
+  assert.deepEqual(migrated?.currency, { code: 'XAF', symbol: 'FCFA', decimals: 0 });
+  assert.deepEqual(migrated?.financeSettings, {
+    blockReportCardOnArrears: false,
+    receiptPrefix: 'REC',
+    paymentMethods: ['cash', 'mobile_money', 'bank', 'cheque'],
+  });
+
+  assert.equal(validateSchoolProfile(validProfile({
+    currency: { code: 'XAF', symbol: 'FCFA', decimals: -1 },
+  })), null);
+  assert.equal(validateSchoolProfile(validProfile({
+    financeSettings: { ...DEFAULT_SCHOOL_PROFILE.financeSettings, paymentMethods: ['crypto'] },
+  })), null);
+});
+
 test('rejects invalid required fields, contact details, and colors', () => {
   assert.equal(validateSchoolProfile(validProfile({ schoolName: '  ' })), null);
   assert.equal(validateSchoolProfile(validProfile({ email: 'not-an-email' })), null);
