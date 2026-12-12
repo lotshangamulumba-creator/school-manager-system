@@ -9,3 +9,5 @@ coverage/
 license-keys/
 license-private.pem
 database/*.json
+database/*.sqlite*
+database/backups/

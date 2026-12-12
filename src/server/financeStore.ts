@@ -23,7 +23,7 @@ import {
   teacherContractSchema,
 } from './financeSchemas.js';
 
-interface FinanceReferenceData {
+export interface FinanceReferenceData {
   schoolId: string;
   academicYears: Array<{ id: string; name: string }>;
   classes: Array<{ id: string; academicYearId: string }>;
@@ -57,9 +57,9 @@ export class FinanceStore {
     fs.mkdirSync(path.dirname(filename), { recursive: true });
     this.database = new Database(filename);
     this.database.pragma('foreign_keys = ON');
+    this.database.pragma('busy_timeout = 30000');
     this.database.pragma('journal_mode = WAL');
     this.database.pragma('synchronous = FULL');
-    this.database.pragma('busy_timeout = 5000');
     this.migrate();
     this.registerSchoolScope();
   }
@@ -144,14 +144,16 @@ export class FinanceStore {
           UNIQUE (school_id, academic_year_id, receipt_number),
           UNIQUE (school_id, idempotency_key),
           UNIQUE (school_id, reversal_of),
+          UNIQUE (id, school_id, academic_year_id, student_account_id, amount),
           FOREIGN KEY (school_id, academic_year_id)
             REFERENCES finance_school_years(school_id, academic_year_id),
           FOREIGN KEY (student_account_id, school_id, academic_year_id)
             REFERENCES finance_student_accounts(id, school_id, academic_year_id),
-          FOREIGN KEY (reversal_of) REFERENCES finance_payments(id),
+          FOREIGN KEY (reversal_of, school_id, academic_year_id, student_account_id, amount)
+            REFERENCES finance_payments(id, school_id, academic_year_id, student_account_id, amount),
           CHECK (
             (status = 'valid' AND reversal_of IS NULL AND reversal_reason IS NULL) OR
-            (status = 'reversed' AND reversal_of IS NOT NULL AND length(trim(reversal_reason)) > 0)
+            (status = 'reversed' AND reversal_of IS NOT NULL AND reversal_reason IS NOT NULL AND length(trim(reversal_reason)) > 0)
           )
         );
         CREATE TRIGGER IF NOT EXISTS finance_payments_no_update
@@ -370,10 +372,15 @@ export class FinanceStore {
     const run = payrollRunSchema.parse(input);
     this.assertScope(run.schoolId, run.academicYearId);
     const existing = this.database.prepare(`
-      SELECT status FROM finance_payroll_runs
+      SELECT id, status FROM finance_payroll_runs
       WHERE school_id = ? AND academic_year_id = ? AND month = ?
-    `).get(run.schoolId, run.academicYearId, run.month) as { status: PayrollRun['status'] } | undefined;
+    `).get(run.schoolId, run.academicYearId, run.month) as
+      | { id: string; status: PayrollRun['status'] }
+      | undefined;
     if (existing) {
+      if (existing.id !== run.id) {
+        throw new FinanceStoreError('PAYROLL_STATE_CONFLICT', 'Une paie existe déjà pour ce mois scolaire.');
+      }
       const allowedTransition =
         (existing.status === 'draft' && (run.status === 'draft' || run.status === 'validated')) ||
         (existing.status === 'validated' && (run.status === 'validated' || run.status === 'paid')) ||
@@ -381,9 +388,21 @@ export class FinanceStore {
       if (!allowedTransition) {
         throw new FinanceStoreError('PAYROLL_STATE_CONFLICT', 'La paie ne peut pas revenir à un état antérieur.');
       }
-      this.database.prepare(`
-        UPDATE finance_payroll_runs SET status = ?, payload = ? WHERE id = ?
-      `).run(run.status, JSON.stringify(run), run.id);
+      const update = this.database.transaction(() => {
+        this.database.prepare(`
+          UPDATE finance_payroll_runs SET status = ?, payload = ? WHERE id = ?
+        `).run(run.status, JSON.stringify(run), run.id);
+        const slips = this.database.prepare(`
+          SELECT id, payload FROM finance_payslips
+          WHERE school_id = ? AND academic_year_id = ? AND payroll_run_id = ?
+        `).all(run.schoolId, run.academicYearId, run.id) as Array<{ id: string; payload: string }>;
+        const updateSlip = this.database.prepare('UPDATE finance_payslips SET payload = ? WHERE id = ?');
+        for (const slip of slips) {
+          const payslip = payslipSchema.parse(JSON.parse(slip.payload));
+          updateSlip.run(JSON.stringify({ ...payslip, status: run.status }), slip.id);
+        }
+      });
+      update.immediate();
       return run;
     }
     this.insertUnique(

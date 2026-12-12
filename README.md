@@ -7,7 +7,7 @@ Plateforme centralisée de gestion scolaire, calculs officiels des moyennes pond
 ## 🚀 Démarrage Rapide sur votre Ordinateur
 
 ### 1. Prérequis
-- Avoir installé **Node.js** (version 18 ou supérieure) téléchargeable gratuitement sur [nodejs.org](https://nodejs.org).
+- Avoir installé **Node.js 24** (version requise pour le backend Finance et son pilote SQLite) depuis [nodejs.org](https://nodejs.org).
 
 ### 2. Lancement en un clic (Windows)
 1. Décompressez le fichier ZIP dans un dossier sur votre ordinateur.
@@ -55,7 +55,9 @@ MonPilot peut être déployé comme un seul service Node.js : Express sert l'API
 
    ```env
    NODE_ENV=production
+   DATA_DIR=/data
    DATABASE_FILE=/data/monpilot-test.json
+   FINANCE_DATABASE_FILE=/data/monpilot-finance.sqlite
    JWT_SECRET=<secret-long-aleatoire>
    LICENSE_PUBLIC_KEY=<cle-publique-Ed25519-avec-retours-a-la-ligne-\n>
    SEED_ADMIN_EMAIL=<email-administrateur>
@@ -65,7 +67,7 @@ MonPilot peut être déployé comme un seul service Node.js : Express sert l'API
 
    Railway fournit `PORT`; laissez la plateforme le définir. Le serveur écoute sur `0.0.0.0` et utilise `PORT` automatiquement.
 5. Configurez le health check Railway sur **`/api/health`**. L'endpoint répond `200` lorsque la base est chargée et `503` si son état en mémoire est incomplet. Il ne renvoie ni nom d'établissement ni données personnelles.
-6. Gardez une seule instance applicative pendant que le stockage est un fichier JSON. Chaque démarrage avec un fichier de base absent initialise une nouvelle école et exige `SEED_ADMIN_PASSWORD` en production. Une fois la base créée, les variables de seed ne recréent pas les comptes existants.
+6. Utilisez Node.js 24 sur Railway et gardez le volume `/data` monté en permanence : il contient la base JSON, la base Finance SQLite et les sauvegardes de migration. SQLite utilise `better-sqlite3`; `npm ci` installe son addon natif et s’appuie sur un binaire précompilé lorsqu’il existe, sinon l’image de build doit fournir les outils natifs requis (Python, make et compilateur C/C++). Gardez une seule instance applicative pour la base JSON existante. Chaque démarrage avec un fichier de base absent initialise une nouvelle école et exige `SEED_ADMIN_PASSWORD` en production. Une fois la base créée, les variables de seed ne recréent pas les comptes existants.
 
 ### Demandes EduSoft Worldwide
 
@@ -75,7 +77,7 @@ L'API reçoit les demandes par `POST /api/edusoft/contact` en JSON (`name`, `ema
 2. Ajoutez `RESEND_API_KEY` et `EDUSOFT_EMAIL_FROM` aux variables du service Railway. `EDUSOFT_EMAIL_FROM` doit utiliser une adresse du domaine vérifié.
 3. Enregistrez les variables et redéployez le service depuis Railway.
 
-Le chemin par défaut reste `database/ceminace_data.json` pour une utilisation locale. Sur Railway, `DATABASE_FILE` doit pointer vers le volume monté, par exemple `/data/monpilot-test.json`, afin que les données survivent aux redéploiements. N'utilisez pas le disque éphémère du conteneur pour la base. Préparez une base pilote avec les données voulues avant d'envoyer l'URL aux testeurs; le nom de fichier ne détermine pas l'établissement contenu.
+Le chemin par défaut reste `database/ceminace_data.json` pour une utilisation locale. `DATA_DIR` détermine le dossier de données par défaut; `DATABASE_FILE` et `FINANCE_DATABASE_FILE` peuvent fixer des chemins absolus distincts. Sur Railway, montez le volume persistant sur `/data` et placez les deux fichiers sur ce volume. Les migrations JSON créent d'abord une copie horodatée de la base existante sous `DATA_DIR/backups/`; conservez le volume pour permettre une restauration. N'utilisez pas le disque éphémère du conteneur pour ces fichiers. Préparez une base pilote avec les données voulues avant d'envoyer l'URL aux testeurs; le nom de fichier ne détermine pas l'établissement contenu.
 
 La clé privée de signature des licences doit rester dans l'environnement d'émission hors ligne. Seule la clé publique est configurée dans Railway. Pour une nouvelle base, créez une licence pour son `schoolId` après le premier démarrage.
 

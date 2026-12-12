@@ -147,7 +147,13 @@ export interface SchoolDatabase {
   licenseRenewals: LicenseRenewal[];
 }
 
-const DB_FILE = path.resolve(process.cwd(), process.env.DATABASE_FILE || path.join('database', 'ceminace_data.json'));
+const CONFIGURED_DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.resolve(process.cwd(), 'database');
+const DB_FILE = path.resolve(
+  process.cwd(),
+  process.env.DATABASE_FILE || path.join(CONFIGURED_DATA_DIR, 'ceminace_data.json')
+);
 const DATA_DIR = path.dirname(DB_FILE);
 const FINANCE_DB_FILE = path.resolve(
   process.cwd(),
@@ -184,6 +190,9 @@ class DatabaseEngine {
   }
 
   constructor() {
+    if (path.normalize(FINANCE_DB_FILE).toLowerCase() === path.normalize(DB_FILE).toLowerCase()) {
+      throw new Error('FINANCE_DATABASE_FILE doit désigner un fichier distinct de DATABASE_FILE.');
+    }
     this.ensureDataDir();
     this.data = this.loadOrInit();
     this.finance = new FinanceStore(FINANCE_DB_FILE, () => this.data);
@@ -193,6 +202,14 @@ class DatabaseEngine {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
+  }
+
+  private backupExistingDatabase(): void {
+    const backupDirectory = path.join(DATA_DIR, 'backups');
+    fs.mkdirSync(backupDirectory, { recursive: true });
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const backupPath = path.join(backupDirectory, `${path.basename(DB_FILE)}.${timestamp}.bak`);
+    fs.copyFileSync(DB_FILE, backupPath, fs.constants.COPYFILE_EXCL);
   }
 
   private loadOrInit(): SchoolDatabase {
@@ -292,11 +309,15 @@ class DatabaseEngine {
           parsed.establishmentCity = parsed.schoolProfile.city;
           migrated = true;
         }
-        if (migrated) this.saveData(parsed);
+        if (migrated) {
+          this.backupExistingDatabase();
+          this.saveData(parsed);
+        }
         return parsed;
       }
     }
     const seeded = this.generateSeedData();
+    if (fs.existsSync(DB_FILE)) this.backupExistingDatabase();
     this.saveData(seeded);
     return seeded;
   }
