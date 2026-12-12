@@ -660,14 +660,14 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-start p-2 md:p-6 text-slate-800 antialiased font-sans">
       {/* Cadre de l'application MonPilot School ERP */}
-      <div className="relative w-full max-w-[1020px] min-h-[683px] bg-[#F4F7FB] rounded-xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col">
+      <div className="relative w-full max-w-[1020px] min-h-[calc(100svh-1rem)] md:min-h-[683px] bg-[#F4F7FB] rounded-lg md:rounded-xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col">
         {/* Filigrane d'application : transparent logo "MonPilot" avec miniature école en arrière-plan */}
         <WatermarkBackground schoolProfile={schoolProfile} />
 
         {/* 1. Window Titlebar Desktop */}
         <div className="relative z-10 bg-[#1E3A5F] text-white px-4 py-2.5 flex flex-col gap-2 border-b border-[#152942] select-none">
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-1.5 mr-2">
+            <div className="hidden sm:flex items-center gap-1.5 mr-2">
               <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
               <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
               <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
@@ -681,11 +681,11 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex w-full flex-wrap items-center justify-end gap-x-2 gap-y-1">
+          <div className="flex w-full flex-wrap items-center justify-start sm:justify-end gap-1.5">
             {/* Profil utilisateur connecté */}
             {currentUser && (
-              <div className="flex items-center gap-1.5 bg-[#152942] px-2.5 py-1 rounded-md border border-[#234574] text-[11px]">
-                <span className="font-bold text-sky-200">
+              <div className="flex min-w-0 max-w-full items-center gap-1.5 bg-[#152942] px-2.5 py-1 rounded-md border border-[#234574] text-[11px]">
+                <span className="max-w-36 truncate font-bold text-sky-200">
                   {currentUser.prenom} {currentUser.nom}
                 </span>
                 <span
@@ -702,10 +702,10 @@ export default function App() {
 
             {/* Outils d'administration pour l'ADMIN */}
             {currentUser?.role === 'ADMIN' && (
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1">
                 <button
                   onClick={() => setIsSchoolSettingsOpen(true)}
-                  className="flex items-center gap-1 text-[11px] font-bold text-sky-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-[#234574] transition-colors cursor-pointer"
+                  className="flex min-h-10 min-w-10 items-center justify-center gap-1 text-[11px] font-bold text-sky-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-[#234574] transition-colors cursor-pointer sm:min-h-0 sm:min-w-0"
                   title="Personnaliser l’identité et les bulletins de l’école"
                 >
                   <Settings2 className="w-3.5 h-3.5 text-sky-300" />
@@ -714,7 +714,7 @@ export default function App() {
 
                 <button
                   onClick={() => setIsTeacherModalOpen(true)}
-                  className="flex items-center gap-1 text-[11px] font-bold text-sky-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-[#234574] transition-colors cursor-pointer"
+                  className="flex min-h-10 min-w-10 items-center justify-center gap-1 text-[11px] font-bold text-sky-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-[#234574] transition-colors cursor-pointer sm:min-h-0 sm:min-w-0"
                   title="Gérer le corps professoral"
                 >
                   <GraduationCap className="w-3.5 h-3.5 text-sky-300" />
@@ -723,7 +723,7 @@ export default function App() {
 
                 <button
                   onClick={() => setIsClassSubjectModalOpen(true)}
-                  className="flex items-center gap-1 text-[11px] font-bold text-sky-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-[#234574] transition-colors cursor-pointer"
+                  className="flex min-h-10 min-w-10 items-center justify-center gap-1 text-[11px] font-bold text-sky-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-[#234574] transition-colors cursor-pointer sm:min-h-0 sm:min-w-0"
                   title="Configurer classes et matières"
                 >
                   <School className="w-3.5 h-3.5 text-sky-300" />
@@ -732,7 +732,7 @@ export default function App() {
 
                 <button
                   onClick={() => setIsAuditModalOpen(true)}
-                  className="flex items-center gap-1 text-[11px] font-bold text-amber-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-amber-500/40 transition-colors cursor-pointer"
+                  className="flex min-h-10 min-w-10 items-center justify-center gap-1 text-[11px] font-bold text-amber-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-amber-500/40 transition-colors cursor-pointer sm:min-h-0 sm:min-w-0"
                   title="Sauvegardes et audit"
                 >
                   <Database className="w-3.5 h-3.5 text-amber-300" />
@@ -741,7 +741,7 @@ export default function App() {
 
                 <button
                   onClick={() => setShowLicenseManagement(true)}
-                  className="flex items-center gap-1 text-[11px] font-bold text-emerald-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-emerald-500/40 transition-colors cursor-pointer"
+                  className="flex min-h-10 min-w-10 items-center justify-center gap-1 text-[11px] font-bold text-emerald-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-emerald-500/40 transition-colors cursor-pointer sm:min-h-0 sm:min-w-0"
                   title="Gérer la licence de l’établissement"
                 >
                   <KeyRound className="w-3.5 h-3.5 text-emerald-300" />
@@ -753,7 +753,7 @@ export default function App() {
             {/* Bouton rapide de bascule de langue dans le bandeau */}
             <button
               onClick={handleToggleLanguage}
-              className="flex items-center gap-1 text-[11px] font-bold text-sky-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-[#234574] transition-colors cursor-pointer"
+              className="flex min-h-10 min-w-10 items-center justify-center gap-1 text-[11px] font-bold text-sky-200 bg-[#152942] hover:bg-[#203c61] px-2 py-1 rounded border border-[#234574] transition-colors cursor-pointer sm:min-h-0 sm:min-w-0"
               title={language === 'fr' ? 'Switch to English' : 'Passer en Français'}
             >
               <Languages className="w-3 h-3 text-sky-300" />
@@ -766,7 +766,7 @@ export default function App() {
                 api.logout();
                 setCurrentUser(null);
               }}
-              className="flex items-center gap-1 text-[11px] font-bold text-rose-200 bg-rose-950/50 hover:bg-rose-900/70 px-2 py-1 rounded border border-rose-800/60 transition-colors cursor-pointer"
+              className="flex min-h-10 min-w-10 items-center justify-center gap-1 text-[11px] font-bold text-rose-200 bg-rose-950/50 hover:bg-rose-900/70 px-2 py-1 rounded border border-rose-800/60 transition-colors cursor-pointer sm:min-h-0 sm:min-w-0"
               title="Se déconnecter"
             >
               <LogOut className="w-3 h-3 text-rose-300" />
@@ -776,7 +776,7 @@ export default function App() {
             <div className="text-[11px] text-sky-200 bg-[#152942] px-2 py-1 rounded border border-[#234574]">
               {trimester}
             </div>
-            <div className="text-[11px] font-mono text-slate-300">v2.0-Web</div>
+            <div className="hidden text-[11px] font-mono text-slate-300 sm:block">v2.0-Web</div>
           </div>
         </div>
 
@@ -790,7 +790,7 @@ export default function App() {
                 <button
                   key={lvl}
                   onClick={() => handleLevelChange(lvl)}
-                  className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
+                  className={`min-h-10 px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer sm:min-h-0 ${
                     level === lvl
                       ? 'bg-[#1E3A5F] text-white shadow-xs'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -802,7 +802,7 @@ export default function App() {
             </div>
 
             {/* Classe active */}
-            <div className="flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-slate-200 shadow-2xs">
+            <div className="flex min-h-10 items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-slate-200 shadow-2xs sm:min-h-0">
               <span className="font-bold text-slate-600 text-[11px]">{t.currentClass} :</span>
               <select
                 value={currentClass}
@@ -854,10 +854,25 @@ export default function App() {
 
         {/* 3. Navigation par Onglets Principaux (Bleu Foncé avec Surbrillance) */}
         <div
-          className="relative z-10 border-y shadow-md px-3 flex items-center justify-between overflow-x-auto"
+          className="relative z-10 border-y shadow-md px-3 py-1.5 flex items-center justify-between"
           style={{ backgroundColor: 'var(--school-secondary)', borderColor: 'var(--school-secondary)' }}
         >
-          <div className="flex items-center gap-1.5 py-1">
+          <label className="sr-only" htmlFor="mobile-main-navigation">Navigation principale</label>
+          <select
+            id="mobile-main-navigation"
+            value={activeTab}
+            onChange={(e) => setActiveTab(e.target.value as typeof activeTab)}
+            className="min-h-11 w-full rounded-lg border border-white/20 bg-[#1E3A5F] px-3 text-sm font-semibold text-white outline-none focus:ring-2 focus:ring-[var(--school-accent)] lg:hidden"
+          >
+            {currentUser?.role === 'ADMIN' && <option value="dashboard">Tableau de Bord</option>}
+            <option value="students">{t.tabStudents} ({currentClassStudents.length})</option>
+            <option value="grades">{t.tabGrades}</option>
+            <option value="rankings">{t.tabRankings}</option>
+            <option value="reports">{t.tabReports}</option>
+            <option value="generaltotal">{t.tabGeneralTotal} ({level})</option>
+          </select>
+
+          <div className="hidden items-center gap-1.5 py-1 lg:flex">
             {/* ONGLET 0 : TABLEAU DE BORD (Accessible à l'administration) */}
             {currentUser?.role === 'ADMIN' && (
               <button
@@ -951,7 +966,7 @@ export default function App() {
         </div>
 
         {/* 4. Contenu Principal de l'Application */}
-        <div className="relative z-10 flex-1 p-3 md:p-4 overflow-y-auto">
+        <div className="relative z-10 min-w-0 flex-1 p-3 md:p-4 overflow-y-auto">
           {/* ONGLET 0 : TABLEAU DE BORD ADMINISTRATIF */}
           {activeTab === 'dashboard' && (
             <AdminDashboardView
@@ -996,8 +1011,8 @@ export default function App() {
               </div>
 
               {/* Table des élèves */}
-              <div className="bg-white rounded-lg border border-slate-200 shadow-xs overflow-hidden">
-                <table className="w-full text-left text-xs">
+              <div className="bg-white rounded-lg border border-slate-200 shadow-xs overflow-x-auto">
+                <table className="w-full min-w-[640px] text-left text-xs">
                   <thead className="bg-[#1E3A5F] text-white">
                     <tr>
                       <th className="py-2.5 px-3 font-semibold w-24">{t.matricule}</th>
@@ -1088,7 +1103,7 @@ export default function App() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="text-[11px] text-sky-950 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded">
+                  <div className="max-w-full whitespace-normal text-[11px] text-sky-950 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded">
                     <strong>Formule officielle :</strong> CC = (Évals + Dev1 + Dev2)/3 • Moy = (CC + 2×COMP)/3
                   </div>
 
@@ -1104,8 +1119,8 @@ export default function App() {
               </div>
 
               {/* Table des notes pour la matière sélectionnée */}
-              <div className="bg-white rounded-lg border border-slate-200 shadow-xs overflow-hidden">
-                <table className="w-full text-left text-xs">
+              <div className="bg-white rounded-lg border border-slate-200 shadow-xs overflow-x-auto">
+                <table className="w-full min-w-[820px] text-left text-xs">
                   <thead className="bg-[#1E3A5F] text-white">
                     <tr>
                       <th className="py-2.5 px-3 font-semibold w-24">{t.matricule}</th>
@@ -1422,8 +1437,8 @@ export default function App() {
                   <h4 className="font-bold text-xs uppercase text-slate-700 mb-2">
                     {t.individualDownloadsTitle}
                   </h4>
-                  <div className="border border-slate-200 rounded-lg overflow-hidden">
-                    <table className="w-full text-left text-xs">
+                  <div className="border border-slate-200 rounded-lg overflow-x-auto">
+                    <table className="w-full min-w-[600px] text-left text-xs">
                       <thead className="bg-[#1E3A5F] text-white">
                         <tr>
                           <th className="py-2 px-3 w-16 text-center">{t.overallRank}</th>

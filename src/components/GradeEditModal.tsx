@@ -82,7 +82,7 @@ export const GradeEditModal: React.FC<GradeEditModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-      <div className="relative w-full max-w-md bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white rounded-xl shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
         <div className="bg-[#1E3A5F] text-white px-5 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Calculator className="w-5 h-5 text-sky-300" />
@@ -102,7 +102,7 @@ export const GradeEditModal: React.FC<GradeEditModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="p-5 space-y-4">
+        <form onSubmit={handleSave} className="p-4 sm:p-5 space-y-4">
           <div className="bg-sky-50 border border-sky-200 rounded-lg p-3 text-xs text-sky-900 space-y-1">
             <div className="flex justify-between font-semibold">
               <span>Formule officielle :</span>
@@ -135,7 +135,7 @@ export const GradeEditModal: React.FC<GradeEditModalProps> = ({
             </div>
 
             {/* 2. Devoirs 1 et 2 */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Notes Devoir 1 (/20)
@@ -201,7 +201,7 @@ export const GradeEditModal: React.FC<GradeEditModalProps> = ({
           )}
 
           {/* Live computed preview */}
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 grid grid-cols-3 text-center text-xs gap-1">
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 grid grid-cols-1 min-[360px]:grid-cols-3 text-center text-xs gap-1">
             <div>
               <span className="text-slate-500 block text-[11px]">Contrôle Continu</span>
               <span className="font-bold text-slate-800 text-sm">{hasValidGrades ? cc.toFixed(2) : '—'}</span>
@@ -218,7 +218,7 @@ export const GradeEditModal: React.FC<GradeEditModalProps> = ({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 flex justify-end gap-2">
+          <div className="pt-2 border-t border-slate-100 flex flex-wrap justify-end gap-2">
             <MidnightButton type="button" variant="secondary" size="sm" onClick={onClose} disabled={isSaving}>
               Annuler
             </MidnightButton>
